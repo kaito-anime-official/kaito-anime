@@ -248,14 +248,15 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
             
             <div class="ep-action-bar">
                 <div class="current-ep-label" id="currentEpLabel">Episode 1</div>
-               <div style="position:relative; display:inline-block;" id="downloadEpBtn">
+             <div style="position:relative; display:inline-block;" id="downloadEpBtn">
     <button class="btn-download" onclick="toggleDlMenu()">⬇ Download ▾</button>
-    <div id="dlQualityDropdown" style="display:none; position:absolute; right:0; bottom:42px; background:#1c1e26; border:1px solid #353949; border-radius:8px; overflow:hidden; min-width:165px; z-index:200; box-shadow:0 8px 20px rgba(0,0,0,0.85);">
-        <a id="dl1080" href="#" target="_blank" download style="display:block; padding:10px 14px; color:#fff; text-decoration:none; font-size:13px; border-bottom:1px solid #262934;">🎬 1080p (Full HD)</a>
-        <a id="dl720" href="#" target="_blank" download style="display:block; padding:10px 14px; color:#fff; text-decoration:none; font-size:13px; border-bottom:1px solid #262934;">📺 720p (HD)</a>
-        <a id="dl480" href="#" target="_blank" download style="display:block; padding:10px 14px; color:#26d07c; text-decoration:none; font-size:13px;">📱 480p (Data Saver)</a>
+    <div id="dlQualityDropdown" style="display:none; position:absolute; right:0; bottom:42px; background:#1c1e26; border:1px solid #353949; border-radius:8px; overflow:hidden; min-width:175px; z-index:200; box-shadow:0 8px 20px rgba(0,0,0,0.85);">
+        <a href="javascript:void(0)" onclick="triggerShortenerDownload()" style="display:block; padding:10px 14px; color:#fff; text-decoration:none; font-size:13px; border-bottom:1px solid #262934;">🎬 1080p (Full HD)</a>
+        <a href="javascript:void(0)" onclick="triggerShortenerDownload()" style="display:block; padding:10px 14px; color:#fff; text-decoration:none; font-size:13px; border-bottom:1px solid #262934;">📺 720p (HD)</a>
+        <a href="javascript:void(0)" onclick="triggerShortenerDownload()" style="display:block; padding:10px 14px; color:#26d07c; text-decoration:none; font-size:13px;">📱 480p (Data Saver)</a>
     </div>
 </div>
+
 
             </div>
 
@@ -1376,6 +1377,25 @@ loadComments = async function(animeId) {
             </div>
         `;
     }).join("");
+};
+function triggerShortenerDownload() {
+    if (!activeEpisode) return;
+    localStorage.setItem("kaitoReturnAnimeId", activeEpisode.anime_id);
+    localStorage.setItem("kaitoReturnEpNum", activeEpisode.ep_number);
+    localStorage.setItem("kaitoPendingDownloadUrl", activeEpisode.video_url);
+    window.location.href = YOUR_SHORTENER_LINK;
+}
+
+const origLoadAnimesForDl = loadAnimes;
+loadAnimes = async function() {
+    await origLoadAnimesForDl();
+    const pendingDl = localStorage.getItem("kaitoPendingDownloadUrl");
+    if (pendingDl && isUnlocked()) {
+        localStorage.removeItem("kaitoPendingDownloadUrl");
+        const directDlUrl = pendingDl.includes("cloudinary.com") ? pendingDl.replace("/upload/", "/upload/fl_attachment/") : pendingDl;
+        showToast("Verification complete! Starting download...");
+        setTimeout(() => { window.open(directDlUrl, "_blank"); }, 1000);
+    }
 };
 
 
