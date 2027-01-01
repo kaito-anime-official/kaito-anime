@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
 <title>KAITO ANIME - Watch Hindi Dub Anime Online</title>
  <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="square-crop.jpg">
@@ -161,6 +162,15 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
 
 @media (max-width: 850px) { .watch-layout { grid-template-columns: 1fr; } }
 @media (max-width: 768px) { nav { display: none; } .search-box { width: 170px; } .search-dropdown { width: 280px; } }
+ @media (max-width: 768px) {
+    .search-box { width: 36px; height: 36px; padding: 0; justify-content: center; cursor: pointer; transition: 0.3s; }
+    .search-box input { display: none; }
+    .search-icon { margin: 0; font-size: 16px; }
+    .search-box.mobile-open { position: fixed; top: 10px; left: 4%; width: 92%; height: 42px; padding: 0 14px; z-index: 500; background: #1c1e26; border-color: #e53935; }
+    .search-box.mobile-open input { display: block; margin-left: 8px; }
+    .search-dropdown { position: fixed; top: 58px; left: 4%; width: 92%; right: auto; }
+}
+
 </style>
 </head>
 <body>
@@ -950,6 +960,19 @@ handleVerificationReturn();
 isUnlocked();
 checkAdminSession();
 loadAnimes();
+document.querySelector(".search-box").addEventListener("click", function(e) {
+    if (window.innerWidth <= 768 && !this.classList.contains("mobile-open")) {
+        this.classList.add("mobile-open");
+        document.getElementById("searchInput").focus();
+    }
+});
+document.addEventListener("click", function(e) {
+    const sb = document.querySelector(".search-box");
+    if (window.innerWidth <= 768 && !e.target.closest(".search-wrap")) {
+        sb.classList.remove("mobile-open");
+    }
+});
+
 </script>
 </body>
 </html>
