@@ -2,14 +2,16 @@
   "name": "KAITO ANIME",
   "short_name": "KAITO ANIME",
   "start_url": "/kaito-anime/",
+  "scope": "/kaito-anime/",
   "display": "standalone",
   "background_color": "#121318",
   "theme_color": "#e53935",
   "icons": [
     {
-     "src": "/kaito-anime/square-crop.jpg",
+      "src": "/kaito-anime/square-crop.jpg",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }
