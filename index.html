@@ -1285,6 +1285,97 @@ checkAuthSession = async function() {
 
 initAvatarPicker();
 checkAuthSession();
+// Admin & Member Reply System
+let replyingToId = null;
+
+function openReplyBox(commentId, authorName) {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    replyingToId = commentId;
+    document.querySelectorAll(".inline-reply-box").forEach(b => b.remove());
+    const targetDiv = document.getElementById("comment-card-" + commentId);
+    if (!targetDiv) return;
+    const box = document.createElement("div");
+    box.className = "inline-reply-box";
+    box.style.cssText = "margin-top:10px; display:flex; gap:8px;";
+    box.innerHTML = `
+        <input type="text" id="replyInput-${commentId}" placeholder="Reply to ${authorName}..." style="flex:1; background:#14151a; border:1px solid #e53935; padding:7px 10px; border-radius:6px; color:#fff; font-size:12px; outline:none;">
+        <button onclick="submitReply(${commentId})" style="background:#e53935; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">Send</button>
+    `;
+    targetDiv.appendChild(box);
+    document.getElementById("replyInput-" + commentId).focus();
+}
+
+async function submitReply(parentId) {
+    const inp = document.getElementById("replyInput-" + parentId);
+    const text = inp ? inp.value.trim() : "";
+    if (!text || !activeAnimeForComment || !currentUser) return;
+    const isAdm = currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const userName = isAdm ? "KAITO ADMIN" : ((currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0]);
+    const avatar = isAdm ? "square-crop.jpg" : ((currentUser.user_metadata && currentUser.user_metadata.avatar_url) ? currentUser.user_metadata.avatar_url : ANIME_AVATARS[0].url);
+
+    const { error } = await sb.from("comments").insert([{
+        anime_id: activeAnimeForComment.id,
+        parent_id: parentId,
+        user_name: userName,
+        comment_text: text,
+        avatar_url: avatar
+    }]);
+    if (error) { showToast("Reply failed"); return; }
+    showToast("Reply posted!");
+    loadComments(activeAnimeForComment.id);
+}
+
+loadComments = async function(animeId) {
+    const listDiv = document.getElementById("commentList");
+    const { data } = await sb.from("comments").select("*").eq("anime_id", animeId).order("created_at", { ascending: true });
+    if (!data || data.length === 0) {
+        listDiv.innerHTML = "<p style='color:#787e91; font-size:13px;'>No comments yet. Be the first to comment!</p>";
+        return;
+    }
+    const mainComments = data.filter(c => !c.parent_id).reverse();
+    const replies = data.filter(c => c.parent_id);
+
+    listDiv.innerHTML = mainComments.map(c => {
+        const isAdm = c.user_name === "KAITO ADMIN";
+        const badge = isAdm ? `<span style="background:#e53935; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px;">ADMIN</span>` : "";
+        const childReplies = replies.filter(r => r.parent_id === c.id).map(r => {
+            const rAdm = r.user_name === "KAITO ADMIN";
+            const rBadge = rAdm ? `<span style="background:#e53935; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px;">ADMIN</span>` : "";
+            return `
+                <div style="margin-top:10px; margin-left:24px; padding:8px 12px; background:#16181f; border-left:2px solid #e53935; border-radius:6px; display:flex; gap:8px; align-items:flex-start;">
+                    <img src="${r.avatar_url || ANIME_AVATARS[0].url}" style="width:28px; height:28px; border-radius:50%; border:1px solid #e53935; flex-shrink:0;">
+                    <div style="flex:1;">
+                        <div style="font-size:11px; margin-bottom:2px;">
+                            <span style="font-weight:700; color:#ff9eb5;">${r.user_name}</span>${rBadge}
+                            <span style="color:#787e91; margin-left:8px;">${new Date(r.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <div style="font-size:12px; color:#cbd5e1;">${r.comment_text}</div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        return `
+            <div id="comment-card-${c.id}" style="background:#1e2029; padding:12px 14px; border-radius:8px; border:1px solid #282b36;">
+                <div style="display:flex; gap:10px; align-items:flex-start;">
+                    <img src="${c.avatar_url || ANIME_AVATARS[0].url}" style="width:36px; height:36px; border-radius:50%; border:1px solid #e53935; flex-shrink:0; background:#232631;">
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:12px;">
+                            <div><span style="font-weight:700; color:#ff9eb5;">${c.user_name || 'Member'}</span>${badge}</div>
+                            <span style="color:#787e91;">${new Date(c.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <div style="font-size:13px; color:#e2e8f0; margin-bottom:6px;">${c.comment_text}</div>
+                        <button onclick="openReplyBox(${c.id}, '${(c.user_name || 'Member').replace(/'/g, "")}')" style="background:transparent; border:none; color:#38bdf8; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                    </div>
+                </div>
+                ${childReplies}
+            </div>
+        `;
+    }).join("");
+};
 
 
 
