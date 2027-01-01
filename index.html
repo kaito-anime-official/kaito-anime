@@ -203,7 +203,9 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
             </div>
             <div class="search-dropdown" id="searchDropdown"></div>
         </div>
-        <button class="admin-btn" id="headerAuthBtn" onclick="openAuthModal()" style="background:#e53935; color:#fff; border:none;">Login / Join</button>
+        <button class="admin-btn" id="memberBtn" onclick="openMemberModal()" style="background:#26d07c; color:#000; border:none;">Create Account</button>
+<button class="admin-btn" id="adminToggleBtn" onclick="openAdminOnlyModal()">Admin</button>
+
 
     </div>
 </header>
@@ -315,34 +317,59 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
     <div class="footer-bottom">© 2027 KAITO ANIME. All Rights Reserved.</div>
 </footer>
 
+<div class="modal" id="commentAlertModal">
+    <div class="modal-box" style="text-align:center; max-width:380px; border-color:#e53935;">
+        <span class="close-modal" onclick="document.getElementById('commentAlertModal').style.display='none'">×</span>
+        <div style="font-size:44px; margin-bottom:10px;">💬🔒</div>
+        <h3 style="color:#ff5722; margin-bottom:8px;">Join the Conversation!</h3>
+        <p style="color:#cbd5e1; font-size:14px; line-height:1.5; margin-bottom:20px;">Please create a free member account or login before commenting.</p>
+        <button class="btn-watch" style="width:100%; background:#26d07c; color:#000;" onclick="document.getElementById('commentAlertModal').style.display='none'; openMemberModal();">✨ Create Account / Login</button>
+    </div>
+</div>
+
+<div class="modal" id="memberModal">
+    <div class="modal-box" style="max-width:420px;">
+        <span class="close-modal" onclick="document.getElementById('memberModal').style.display='none'">×</span>
+        <div id="memberAuthForms">
+            <div class="tab-btns">
+                <button class="tab-btn active" id="mTabSignup" onclick="switchMemberTab('signup')">Create Account</button>
+                <button class="tab-btn" id="mTabLogin" onclick="switchMemberTab('login')">Member Login</button>
+            </div>
+            <div id="mSignupBox">
+                <h3 style="color:#26d07c; margin-bottom:8px;">Create Member Account</h3>
+                <p style="font-size:12px; color:#9aa0b4; margin-bottom:12px;">Join KAITO ANIME to comment on your favorite series.</p>
+                <div class="form-group"><label>Your Name *</label><input type="text" id="signupName" placeholder="e.g. Kaito Fan"></div>
+                <div class="form-group"><label>Email *</label><input type="email" id="signupEmail" placeholder="Enter your email"></div>
+                <div class="form-group"><label>Password (min 6 chars) *</label><input type="password" id="signupPass" placeholder="••••••••"></div>
+                <button class="btn-watch" style="width:100%; background:#26d07c; color:#000;" onclick="handleMemberSignup()">Create Account</button>
+            </div>
+            <div id="mLoginBox" style="display:none;">
+                <h3 style="color:#ff5722; margin-bottom:10px;">Member Login</h3>
+                <div class="form-group"><label>Email</label><input type="email" id="mLoginEmail" placeholder="Enter your email"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="mLoginPass" placeholder="••••••••"></div>
+                <button class="btn-watch" style="width:100%;" onclick="handleMemberLogin()">Login</button>
+            </div>
+        </div>
+        <div id="memberLoggedInBox" style="display:none; text-align:center;">
+            <div style="font-size:38px; margin-bottom:8px;">🎉</div>
+            <h3 style="color:#26d07c; margin-bottom:6px;" id="memberNameTitle">Member</h3>
+            <p style="color:#9aa0b4; font-size:13px; margin-bottom:16px;">You are logged in and can post comments.</p>
+            <button class="btn-watch" style="width:100%; background:#333;" onclick="handleLogout()">Logout</button>
+        </div>
+    </div>
+</div>
+
 <div class="modal" id="adminModal">
     <div class="modal-box">
-        <span class="close-modal" onclick="closeAdminModal()">×</span>
-        
-        <div id="guestAuthView">
-    <div class="tab-btns">
-        <button class="tab-btn active" id="tabLoginMode" onclick="switchAuthMode('login')">Login</button>
-        <button class="tab-btn" id="tabSignupMode" onclick="switchAuthMode('signup')">Create Account (Join)</button>
-    </div>
-    <div id="loginFormBox">
-        <h3 style="color:#ff5722; margin-bottom:10px;">Login</h3>
-        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="Enter email"></div>
-        <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"></div>
-        <button class="btn-watch" style="width:100%;" onclick="handleLogin()">Login Now</button>
-    </div>
-    <div id="signupFormBox" style="display:none;">
-        <h3 style="color:#26d07c; margin-bottom:10px;">Create Member Account</h3>
-        <div class="form-group"><label>Your Name *</label><input type="text" id="signupName" placeholder="e.g. Siam"></div>
-        <div class="form-group"><label>Email *</label><input type="email" id="signupEmail" placeholder="Enter email"></div>
-        <div class="form-group"><label>Password (min 6 chars) *</label><input type="password" id="signupPass" placeholder="••••••••"></div>
-        <button class="btn-watch" style="width:100%; background:#26d07c; color:#000;" onclick="handleSignup()">Join Now</button>
-    </div>
-</div>
-<div id="memberProfileView" style="display:none; text-align:center;">
-    <h3 style="color:#26d07c; margin-bottom:8px;">Member Profile</h3>
-    <p style="color:#ccc; font-size:14px; margin-bottom:16px;" id="memberGreeting"></p>
-    <button class="btn-watch" style="width:100%;" onclick="handleLogout()">Logout</button>
-</div>
+        <span class="close-modal" onclick="document.getElementById('adminModal').style.display='none'">×</span>
+        <div id="adminLoginOnlyView">
+            <h3 style="color:#ff5722; margin-bottom:6px;">🛡️ Admin Login</h3>
+            <p style="font-size:12px; color:#ff9eb5; background:rgba(229,57,53,0.12); border:1px solid rgba(229,57,53,0.3); padding:8px 10px; border-radius:6px; margin-bottom:14px;">⚠️ Restricted Area: Only site administrators can access this login.</p>
+            <div class="form-group"><label>Admin Email</label><input type="email" id="adminOnlyEmail" placeholder="Admin email"></div>
+            <div class="form-group"><label>Password</label><input type="password" id="adminOnlyPass" placeholder="••••••••"></div>
+            <button class="btn-watch" style="width:100%;" onclick="handleAdminOnlyLogin()">Login to Creator Studio</button>
+        </div>
+
 
 
 
@@ -1058,9 +1085,7 @@ async function loadComments(animeId) {
 
 async function postComment() {
     if (!currentUser) {
-        alert("Please login or create an account before commenting.");
-
-        openAuthModal();
+        document.getElementById("commentAlertModal").style.display = "flex";
         return;
     }
     const input = document.getElementById("commentInput");
@@ -1068,7 +1093,7 @@ async function postComment() {
     if (!text || !activeAnimeForComment) return;
     const userName = (currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0];
     const { error } = await sb.from("comments").insert([{ anime_id: activeAnimeForComment.id, user_name: userName, comment_text: text }]);
-    if (error) { alert("Error: " + error.message); return; }
+    if (error) { showToast("Error posting comment"); return; }
     input.value = "";
     showToast("Comment posted!");
     loadComments(activeAnimeForComment.id);
@@ -1077,67 +1102,93 @@ async function postComment() {
 async function checkAuthSession() {
     const { data } = await sb.auth.getSession();
     currentUser = data.session ? data.session.user : null;
-    const btn = document.getElementById("headerAuthBtn");
-    document.getElementById("guestAuthView").style.display = "none";
-    document.getElementById("memberProfileView").style.display = "none";
+    const mBtn = document.getElementById("memberBtn");
+    const aBtn = document.getElementById("adminToggleBtn");
+
+    document.getElementById("memberAuthForms").style.display = "block";
+    document.getElementById("memberLoggedInBox").style.display = "none";
+    document.getElementById("adminLoginOnlyView").style.display = "block";
     document.getElementById("adminStudioView").style.display = "none";
 
     if (!currentUser) {
-        btn.innerText = "Login / Join";
-        document.getElementById("guestAuthView").style.display = "block";
+        mBtn.innerText = "Create Account";
+        aBtn.innerText = "Admin";
     } else if (currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        btn.innerText = "Studio";
+        mBtn.innerText = "Create Account";
+        aBtn.innerText = "Studio";
+        document.getElementById("adminLoginOnlyView").style.display = "none";
         document.getElementById("adminStudioView").style.display = "block";
         const { count } = await sb.from("members").select("*", { count: "exact", head: true });
         document.getElementById("totalMembersCount").innerText = count || 0;
     } else {
         const dName = (currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0];
-        btn.innerText = "👤 " + dName;
-        document.getElementById("memberGreeting").innerText = "Welcome, " + dName;
-        document.getElementById("memberProfileView").style.display = "block";
+        mBtn.innerText = "👤 " + dName;
+        aBtn.innerText = "Admin";
+        document.getElementById("memberAuthForms").style.display = "none";
+        document.getElementById("memberLoggedInBox").style.display = "block";
+        document.getElementById("memberNameTitle").innerText = "Hello, " + dName + "!";
     }
 }
 
-function openAuthModal() { checkAuthSession(); document.getElementById("adminModal").style.display = "flex"; }
-function switchAuthMode(m) {
-    document.getElementById("tabLoginMode").classList.toggle("active", m === "login");
-    document.getElementById("tabSignupMode").classList.toggle("active", m === "signup");
-    document.getElementById("loginFormBox").style.display = m === "login" ? "block" : "none";
-    document.getElementById("signupFormBox").style.display = m === "signup" ? "block" : "none";
+function openMemberModal() { checkAuthSession(); document.getElementById("memberModal").style.display = "flex"; }
+function openAdminOnlyModal() { checkAuthSession(); document.getElementById("adminModal").style.display = "flex"; }
+
+function switchMemberTab(tab) {
+    document.getElementById("mTabSignup").classList.toggle("active", tab === "signup");
+    document.getElementById("mTabLogin").classList.toggle("active", tab === "login");
+    document.getElementById("mSignupBox").style.display = tab === "signup" ? "block" : "none";
+    document.getElementById("mLoginBox").style.display = tab === "login" ? "block" : "none";
 }
 
-async function handleLogin() {
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPass").value;
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { alert("Login failed: " + error.message); return; }
-    showToast("Logged in!");
-    await checkAuthSession();
-    if (currentUser && currentUser.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) document.getElementById("adminModal").style.display = "none";
-}
-
-async function handleSignup() {
+async function handleMemberSignup() {
     const name = document.getElementById("signupName").value.trim();
     const email = document.getElementById("signupEmail").value.trim();
     const password = document.getElementById("signupPass").value;
-    if (!name || !email || password.length < 6) { alert("Fill all fields (password min 6 chars)"); return; }
+    if (!name || !email || password.length < 6) { showToast("Enter name, email & 6+ char password"); return; }
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name } } });
-    if (error) { alert("Signup failed: " + error.message); return; }
+    if (error) { showToast(error.message); return; }
     if (data.user) await sb.from("members").insert([{ user_id: data.user.id, name: name, email: email }]);
-    showToast("Account created!");
+    showToast("Account created! Welcome.");
     await checkAuthSession();
-    document.getElementById("adminModal").style.display = "none";
+    document.getElementById("memberModal").style.display = "none";
+}
+
+async function handleMemberLogin() {
+    const email = document.getElementById("mLoginEmail").value.trim();
+    const password = document.getElementById("mLoginPass").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { showToast("Login failed: " + error.message); return; }
+    showToast("Logged in!");
+    await checkAuthSession();
+    document.getElementById("memberModal").style.display = "none";
+}
+
+async function handleAdminOnlyLogin() {
+    const email = document.getElementById("adminOnlyEmail").value.trim();
+    const password = document.getElementById("adminOnlyPass").value;
+    if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        showToast("Access Denied: Admin only!");
+        return;
+    }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { showToast("Admin login failed: " + error.message); return; }
+    showToast("Welcome to Creator Studio!");
+    await checkAuthSession();
 }
 
 async function handleLogout() {
     await sb.auth.signOut();
     currentUser = null;
     checkAuthSession();
+    document.getElementById("memberModal").style.display = "none";
     document.getElementById("adminModal").style.display = "none";
     showToast("Logged out.");
 }
 
 checkAuthSession();
+
+
+
 
 </script>
 </body>
