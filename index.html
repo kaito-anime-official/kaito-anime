@@ -1784,6 +1784,19 @@ setInterval(() => {
         updateTop10SidebarPoints();
     }
 }, 4000);
+// Unbreakable Star Lock: Never lets any old function turn gold stars gray on refresh!
+setInterval(() => {
+    if (currentAnimeObj && document.getElementById("watchView").style.display === "block") {
+        const saved = localStorage.getItem("kaito_my_rating_" + currentAnimeObj.id);
+        const score = saved ? parseInt(saved) : 0;
+        if (score > 0) {
+            for (let i = 1; i <= 5; i++) {
+                const st = document.getElementById("star-" + i);
+                if (st) st.style.color = i <= score ? "#ffd700" : "#4b5563";
+            }
+        }
+    }
+}, 500);
 
 </script>
 </body>
