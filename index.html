@@ -1685,6 +1685,105 @@ rateAnime = async function(score) {
     await loadAnimeRating(currentAnimeObj.id);
     if (typeof renderTop10ByRating === "function") renderTop10ByRating();
 };
+// Final Fix: Permanent Gold Stars on Refresh + Top 10 Rating Points Display
+function applySavedStars(animeId, fallbackScore) {
+    const savedLocal = localStorage.getItem("kaito_my_rating_" + animeId);
+    const score = fallbackScore || (savedLocal ? parseInt(savedLocal) : 0);
+    const bar = document.getElementById("starRatingBar");
+    if (bar && score > 0) {
+        bar.querySelectorAll("span").forEach((s, i) => {
+            s.style.color = i < score ? "#ffd700" : "#4b5563";
+        });
+    }
+}
+
+// Wrap openAnimeWatch so stars & points always load properly on refresh
+const finalOpenWatch = openAnimeWatch;
+openAnimeWatch = async function(anime, pushHistory) {
+    await finalOpenWatch(anime, pushHistory);
+    applySavedStars(anime.id, 0);
+    await refreshRatingDisplay(anime.id);
+};
+
+async function refreshRatingDisplay(animeId) {
+    const { data, error } = await sb.from("anime_ratings").select("rating, user_id").eq("anime_id", animeId);
+    if (error) return;
+    const count = data ? data.length : 0;
+    const sum = data ? data.reduce((acc, r) => acc + r.rating, 0) : 0;
+    const avg = count > 0 ? (sum / count).toFixed(1) : "0.0";
+    let myScore = 0;
+
+    if (currentUser && data) {
+        const mine = data.find(r => r.user_id === currentUser.id);
+        if (mine) myScore = mine.rating;
+    }
+    if (!myScore) {
+        const loc = localStorage.getItem("kaito_my_rating_" + animeId);
+        if (loc) myScore = parseInt(loc);
+    }
+
+    const myTag = myScore > 0 ? ` • You rated ${myScore}★` : "";
+    const txt = document.getElementById("ratingSummaryText");
+    if (txt) txt.innerText = `⭐ ${avg} (${count} votes)${myTag}`;
+    applySavedStars(animeId, myScore > 0 ? myScore : Math.round(parseFloat(avg)));
+}
+
+// Override rateAnime to save permanently & update Top 10 immediately
+rateAnime = async function(score) {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    if (!currentAnimeObj) return;
+
+    localStorage.setItem("kaito_my_rating_" + currentAnimeObj.id, score);
+    applySavedStars(currentAnimeObj.id, score);
+    const txt = document.getElementById("ratingSummaryText");
+    if (txt) txt.innerText = `⭐ ${score}.0 • You rated ${score}★`;
+
+    const { error } = await sb.from("anime_ratings").upsert(
+        { anime_id: currentAnimeObj.id, user_id: currentUser.id, rating: score },
+        { onConflict: "anime_id,user_id" }
+    );
+    if (error) {
+        alert("Database error: " + error.message);
+        return;
+    }
+    showToast(`You rated ${score} ★!`);
+    await refreshRatingDisplay(currentAnimeObj.id);
+    await updateTop10SidebarPoints();
+};
+
+// Always show Rating Points inside Top 10 Trending Sidebar
+async function updateTop10SidebarPoints() {
+    const box = document.getElementById("top10ListContainer");
+    if (!box || !allAnimes || allAnimes.length === 0) return;
+    const { data: allRatings } = await sb.from("anime_ratings").select("anime_id, rating");
+
+    const ranked = allAnimes.map(a => {
+        const rList = (allRatings || []).filter(r => r.anime_id === a.id);
+        const count = rList.length;
+        const avg = count > 0 ? rList.reduce((s, r) => s + r.rating, 0) / count : 0;
+        return { ...a, avgRating: avg, voteCount: count };
+    }).sort((a, b) => (b.avgRating - a.avgRating) || (b.voteCount - a.voteCount)).slice(0, 10);
+
+    box.innerHTML = ranked.map((item, idx) => `
+        <div class="top10-item" onclick='openAnimeWatch(${JSON.stringify(item).replace(/'/g, "&#39;")}, true)'>
+            <div class="top10-rank">${idx + 1}</div>
+            <img src="${item.poster_url}" alt="${item.title}">
+            <div class="top10-info">
+                <h5>${item.title}</h5>
+                <span style="color:#ffd700; font-weight:700;">⭐ ${item.avgRating.toFixed(1)} (${item.voteCount} votes)</span> • <span>${item.category || 'Hindi Dub'}</span>
+            </div>
+        </div>
+    `).join("");
+}
+
+setInterval(() => {
+    if (allAnimes && allAnimes.length > 0 && document.getElementById("top10ListContainer")) {
+        updateTop10SidebarPoints();
+    }
+}, 4000);
 
 </script>
 </body>
