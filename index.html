@@ -2346,6 +2346,21 @@ uploadNewEpisode = async function() {
         loadNotifications();
     }
 };
+// Fixed Google Drive Large Video Player Converter
+renderPlayerWithServer = function(srvNum) {
+    if (isUnlocked() && activeEpisode && activeEpisode.video_url) {
+        const rawUrl = activeEpisode.video_url.trim();
+        const gdMatch = rawUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/id=([a-zA-Z0-9_-]+)/);
+        if (gdMatch && gdMatch[1]) {
+            const vidBox = document.getElementById("videoContainer");
+            if (plyrInstance) { plyrInstance.destroy(); plyrInstance = null; }
+            const gdPreviewUrl = "https://" + "drive.google" + ".com/file/d/" + gdMatch[1] + "/preview";
+            vidBox.innerHTML = `<iframe src="${gdPreviewUrl}" allowfullscreen allow="autoplay" style="width:100%; height:100%; border:none;"></iframe>`;
+            return;
+        }
+    }
+    prevRenderPlayerAll(srvNum);
+};
 
 </script>
 </body>
