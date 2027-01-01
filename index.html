@@ -203,7 +203,8 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
             </div>
             <div class="search-dropdown" id="searchDropdown"></div>
         </div>
-        <button class="admin-btn" id="adminToggleBtn" onclick="openAdminModal()">Admin</button>
+        <button class="admin-btn" id="headerAuthBtn" onclick="openAuthModal()" style="background:#e53935; color:#fff; border:none;">Login / Join</button>
+
     </div>
 </header>
 
@@ -245,7 +246,15 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
             
             <div class="ep-action-bar">
                 <div class="current-ep-label" id="currentEpLabel">Episode 1</div>
-                <a href="#" id="downloadEpBtn" class="btn-download" target="_blank" download>⬇ Download</a>
+               <div style="position:relative; display:inline-block;" id="downloadEpBtn">
+    <button class="btn-download" onclick="toggleDlMenu()">⬇ Download ▾</button>
+    <div id="dlQualityDropdown" style="display:none; position:absolute; right:0; bottom:42px; background:#1c1e26; border:1px solid #353949; border-radius:8px; overflow:hidden; min-width:165px; z-index:200; box-shadow:0 8px 20px rgba(0,0,0,0.85);">
+        <a id="dl1080" href="#" target="_blank" download style="display:block; padding:10px 14px; color:#fff; text-decoration:none; font-size:13px; border-bottom:1px solid #262934;">🎬 1080p (Full HD)</a>
+        <a id="dl720" href="#" target="_blank" download style="display:block; padding:10px 14px; color:#fff; text-decoration:none; font-size:13px; border-bottom:1px solid #262934;">📺 720p (HD)</a>
+        <a id="dl480" href="#" target="_blank" download style="display:block; padding:10px 14px; color:#26d07c; text-decoration:none; font-size:13px;">📱 480p (Data Saver)</a>
+    </div>
+</div>
+
             </div>
 
             <div class="server-bar">
@@ -266,6 +275,15 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
                     <p id="detailDesc" style="color:#bbb; font-size:13px; line-height:1.5;"></p>
                 </div>
             </div>
+         <div style="padding:20px 18px; background:#16181f; border-top:1px solid #262934;">
+    <h4 style="font-size:16px; margin-bottom:12px; color:#fff; border-left:3px solid #e53935; padding-left:10px;">💬 Comments</h4>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+        <textarea id="commentInput" rows="2" placeholder="Write a comment about this anime..." style="width:100%; background:#232631; border:1px solid #353949; padding:10px; border-radius:8px; color:#fff; font-size:13px; outline:none;"></textarea>
+        <div><button class="btn-watch" style="padding:8px 16px; font-size:13px;" onclick="postComment()">Post Comment</button></div>
+    </div>
+    <div id="commentList" style="display:flex; flex-direction:column; gap:10px;"></div>
+</div>
+
         </div>
 
         <div class="ep-sidebar">
@@ -301,26 +319,42 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
     <div class="modal-box">
         <span class="close-modal" onclick="closeAdminModal()">×</span>
         
-        <div id="adminLoginView">
-            <h3 style="color:#ff5722; margin-bottom:10px;">Admin Login</h3>
-            <p style="font-size:13px; color:#ccc; margin-bottom:15px;">Sign in to upload posters and episodes to KAITO ANIME.</p>
-            <div class="form-group">
-                <label>Admin Email</label>
-                <input type="email" id="adminEmail" placeholder="siam.sifat.6062011@gmail.com">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" id="adminPass" placeholder="••••••••">
-            </div>
-            <button class="btn-watch" style="width:100%;" onclick="loginAdmin()">Login to Studio</button>
-        </div>
+        <div id="guestAuthView">
+    <div class="tab-btns">
+        <button class="tab-btn active" id="tabLoginMode" onclick="switchAuthMode('login')">Login</button>
+        <button class="tab-btn" id="tabSignupMode" onclick="switchAuthMode('signup')">Create Account (Join)</button>
+    </div>
+    <div id="loginFormBox">
+        <h3 style="color:#ff5722; margin-bottom:10px;">Login</h3>
+        <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="Enter email"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+        <button class="btn-watch" style="width:100%;" onclick="handleLogin()">Login Now</button>
+    </div>
+    <div id="signupFormBox" style="display:none;">
+        <h3 style="color:#26d07c; margin-bottom:10px;">Create Member Account</h3>
+        <div class="form-group"><label>Your Name *</label><input type="text" id="signupName" placeholder="e.g. Siam"></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="signupEmail" placeholder="Enter email"></div>
+        <div class="form-group"><label>Password (min 6 chars) *</label><input type="password" id="signupPass" placeholder="••••••••"></div>
+        <button class="btn-watch" style="width:100%; background:#26d07c; color:#000;" onclick="handleSignup()">Join Now</button>
+    </div>
+</div>
+<div id="memberProfileView" style="display:none; text-align:center;">
+    <h3 style="color:#26d07c; margin-bottom:8px;">Member Profile</h3>
+    <p style="color:#ccc; font-size:14px; margin-bottom:16px;" id="memberGreeting"></p>
+    <button class="btn-watch" style="width:100%;" onclick="handleLogout()">Logout</button>
+</div>
+
+
 
         <div id="adminStudioView" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
                 <h3 style="margin:0; color:#ff5722;">Creator Studio</h3>
                 <button style="background:#333; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; font-size:12px;" onclick="logoutAdmin()">Logout</button>
             </div>
-
+<div style="background:#1e293b; border:1px solid #334155; padding:10px 14px; border-radius:8px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-size:13px; color:#94a3b8; font-weight:600;">👥 Total Registered Members:</span>
+    <span style="font-size:17px; font-weight:800; color:#38bdf8;" id="totalMembersCount">0</span>
+</div>
             <div class="tab-btns">
                 <button class="tab-btn active" id="tabNewAnime" onclick="switchStudioTab('anime')">1. New Anime</button>
                 <button class="tab-btn" id="tabNewEp" onclick="switchStudioTab('episode')">2. Add Episode</button>
@@ -958,7 +992,7 @@ async function deleteAnime(id) {
 buildAZBar();
 handleVerificationReturn();
 isUnlocked();
-checkAdminSession();
+
 loadAnimes();
 document.querySelector(".search-box").addEventListener("click", function(e) {
     if (window.innerWidth <= 768 && !this.classList.contains("mobile-open")) {
@@ -972,6 +1006,138 @@ document.addEventListener("click", function(e) {
         sb.classList.remove("mobile-open");
     }
 });
+const ADMIN_EMAIL = "siam.sifat.6062011@gmail.com";
+let currentUser = null;
+let activeAnimeForComment = null;
+
+const origSelectEp = selectEpisode;
+selectEpisode = function(ep) {
+    origSelectEp(ep);
+    const baseUrl = ep.video_url;
+    if (baseUrl.includes("cloudinary.com") && baseUrl.includes("/upload/")) {
+        document.getElementById("dl1080").href = baseUrl.replace("/upload/", "/upload/fl_attachment,h_1080/");
+        document.getElementById("dl720").href = baseUrl.replace("/upload/", "/upload/fl_attachment,h_720/");
+        document.getElementById("dl480").href = baseUrl.replace("/upload/", "/upload/fl_attachment,h_480/");
+    } else {
+        document.getElementById("dl1080").href = baseUrl;
+        document.getElementById("dl720").href = baseUrl;
+        document.getElementById("dl480").href = baseUrl;
+    }
+};
+
+function toggleDlMenu() {
+    const m = document.getElementById("dlQualityDropdown");
+    m.style.display = m.style.display === "block" ? "none" : "block";
+}
+
+const origOpenWatch = openAnimeWatch;
+openAnimeWatch = async function(anime, pushHistory) {
+    activeAnimeForComment = anime;
+    await origOpenWatch(anime, pushHistory);
+    loadComments(anime.id);
+};
+
+async function loadComments(animeId) {
+    const listDiv = document.getElementById("commentList");
+    listDiv.innerHTML = "<p style='color:#888; font-size:13px;'>Loading comments...</p>";
+    const { data } = await sb.from("comments").select("*").eq("anime_id", animeId).order("created_at", { ascending: false });
+    if (!data || data.length === 0) {
+        listDiv.innerHTML = "<p style='color:#787e91; font-size:13px;'>No comments yet. Be the first to comment!</p>";
+        return;
+    }
+    listDiv.innerHTML = data.map(c => `
+        <div style="background:#1e2029; padding:10px 14px; border-radius:8px; border:1px solid #282b36;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:12px;">
+                <span style="font-weight:700; color:#ff9eb5;">👤 ${c.user_name || 'Member'}</span>
+                <span style="color:#787e91;">${new Date(c.created_at).toLocaleDateString()}</span>
+            </div>
+            <div style="font-size:13px; color:#e2e8f0;">${c.comment_text}</div>
+        </div>
+    `).join("");
+}
+
+async function postComment() {
+    if (!currentUser) {
+        alert("Please login or create an account before commenting.");
+
+        openAuthModal();
+        return;
+    }
+    const input = document.getElementById("commentInput");
+    const text = input.value.trim();
+    if (!text || !activeAnimeForComment) return;
+    const userName = (currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0];
+    const { error } = await sb.from("comments").insert([{ anime_id: activeAnimeForComment.id, user_name: userName, comment_text: text }]);
+    if (error) { alert("Error: " + error.message); return; }
+    input.value = "";
+    showToast("Comment posted!");
+    loadComments(activeAnimeForComment.id);
+}
+
+async function checkAuthSession() {
+    const { data } = await sb.auth.getSession();
+    currentUser = data.session ? data.session.user : null;
+    const btn = document.getElementById("headerAuthBtn");
+    document.getElementById("guestAuthView").style.display = "none";
+    document.getElementById("memberProfileView").style.display = "none";
+    document.getElementById("adminStudioView").style.display = "none";
+
+    if (!currentUser) {
+        btn.innerText = "Login / Join";
+        document.getElementById("guestAuthView").style.display = "block";
+    } else if (currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        btn.innerText = "Studio";
+        document.getElementById("adminStudioView").style.display = "block";
+        const { count } = await sb.from("members").select("*", { count: "exact", head: true });
+        document.getElementById("totalMembersCount").innerText = count || 0;
+    } else {
+        const dName = (currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0];
+        btn.innerText = "👤 " + dName;
+        document.getElementById("memberGreeting").innerText = "Welcome, " + dName;
+        document.getElementById("memberProfileView").style.display = "block";
+    }
+}
+
+function openAuthModal() { checkAuthSession(); document.getElementById("adminModal").style.display = "flex"; }
+function switchAuthMode(m) {
+    document.getElementById("tabLoginMode").classList.toggle("active", m === "login");
+    document.getElementById("tabSignupMode").classList.toggle("active", m === "signup");
+    document.getElementById("loginFormBox").style.display = m === "login" ? "block" : "none";
+    document.getElementById("signupFormBox").style.display = m === "signup" ? "block" : "none";
+}
+
+async function handleLogin() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPass").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { alert("Login failed: " + error.message); return; }
+    showToast("Logged in!");
+    await checkAuthSession();
+    if (currentUser && currentUser.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) document.getElementById("adminModal").style.display = "none";
+}
+
+async function handleSignup() {
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPass").value;
+    if (!name || !email || password.length < 6) { alert("Fill all fields (password min 6 chars)"); return; }
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name } } });
+    if (error) { alert("Signup failed: " + error.message); return; }
+    if (data.user) await sb.from("members").insert([{ user_id: data.user.id, name: name, email: email }]);
+    showToast("Account created!");
+    await checkAuthSession();
+    document.getElementById("adminModal").style.display = "none";
+}
+
+async function handleLogout() {
+    await sb.auth.signOut();
+    currentUser = null;
+    checkAuthSession();
+    document.getElementById("adminModal").style.display = "none";
+    showToast("Logged out.");
+}
+
+checkAuthSession();
 
 </script>
 </body>
