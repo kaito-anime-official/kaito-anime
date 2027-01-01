@@ -1390,29 +1390,38 @@ function triggerShortenerDownload() {
     const pendingDl = localStorage.getItem("kaitoPendingDownloadUrl");
     if (pendingDl && isUnlocked()) {
         localStorage.removeItem("kaitoPendingDownloadUrl");
-        const directDlUrl = pendingDl.includes("cloudinary.com") ? pendingDl.replace("/upload/", "/upload/fl_attachment/") : pendingDl;
-        
-        const a = document.createElement("a");
-        a.href = directDlUrl;
-        a.download = "";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const directDlUrl = pendingDl;
 
         setTimeout(() => {
             const actionBar = document.querySelector(".ep-action-bar");
             if (actionBar) {
-                const readyBtn = document.createElement("a");
-                readyBtn.href = directDlUrl;
-                readyBtn.download = "";
-                readyBtn.innerText = "✅ Download Ready! Click to Save";
-                readyBtn.style.cssText = "background:#26d07c; color:#000; padding:8px 14px; border-radius:6px; font-weight:800; font-size:13px; text-decoration:none;";
+                const readyBtn = document.createElement("button");
+                readyBtn.innerText = "⬇ Download Link Ready — Click Here";
+                readyBtn.style.cssText = "background:#26d07c; color:#000; border:none; padding:9px 16px; border-radius:6px; font-weight:800; font-size:13px; cursor:pointer;";
+                readyBtn.onclick = async function() {
+                    readyBtn.innerText = "⏳ Downloading...";
+                    try {
+                        const res = await fetch(directDlUrl);
+                        const blob = await res.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = blobUrl;
+                        a.download = "KAITO_ANIME_Episode.mp4";
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        readyBtn.innerText = "✅ Downloaded!";
+                    } catch (e) {
+                        window.open(directDlUrl, "_blank");
+                    }
+                };
                 actionBar.appendChild(readyBtn);
             }
-            showToast("✅ Verification done! Downloading started.");
+            showToast("Download Link Ready!");
         }, 1200);
     }
 })();
+
 
 
 
