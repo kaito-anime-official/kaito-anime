@@ -2464,6 +2464,34 @@ uploadNewEpisode = async function() {
     }]);
     if (typeof loadNotifications === "function") loadNotifications();
 };
+// Bulletproof Episode Memory on Browser Refresh (Works 100%)
+const saveEpHook = selectEpisode;
+selectEpisode = function(ep) {
+    saveEpHook(ep);
+    if (ep && ep.anime_id) {
+        sessionStorage.setItem("kaito_exact_ep_id_" + ep.anime_id, ep.id);
+        sessionStorage.setItem("kaito_exact_ep_num_" + ep.anime_id, ep.ep_number);
+    }
+};
+
+// Watch the episode container and auto-click the saved episode immediately when loaded
+setInterval(() => {
+    const h = window.location.hash;
+    if (h && h.startsWith("#watch-") && document.getElementById("watchView").style.display === "block") {
+        const animeId = h.replace("#watch-", "");
+        const savedEpNum = sessionStorage.getItem("kaito_exact_ep_num_" + animeId);
+        if (savedEpNum && savedEpNum !== "1" && !window["kaito_restored_" + animeId]) {
+            const allBtns = document.querySelectorAll("#watchView button");
+            for (let b of allBtns) {
+                if (b.textContent.replace(/\s+/g, " ").trim() === "Ep " + savedEpNum) {
+                    window["kaito_restored_" + animeId] = true;
+                    b.click();
+                    break;
+                }
+            }
+        }
+    }
+}, 300);
 
 </script>
 </body>
