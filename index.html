@@ -1163,7 +1163,8 @@ async function handleMemberLogin() {
     const email = document.getElementById("mLoginEmail").value.trim();
     const password = document.getElementById("mLoginPass").value;
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { showToast("Login failed: " + error.message); return; }
+        if (error) { showToast("Account not found! Please Create Account first."); return; }
+
     showToast("Logged in!");
     await checkAuthSession();
     document.getElementById("memberModal").style.display = "none";
