@@ -215,6 +215,14 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
     .anime-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
 }
 
+/* Cool Subtle Dark Tint on Full-Width Banner */
+.hero {
+    background-size: cover !important;
+    background-position: center center !important;
+}
+.hero::before {
+    background: linear-gradient(to right, rgba(18, 19, 24, 0.72) 15%, rgba(18, 19, 24, 0.30) 55%, rgba(18, 19, 24, 0.12) 100%) !important;
+}
 
 </style>
 </head>
@@ -513,6 +521,11 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
                     <label>Select Poster Image from Gallery *</label>
                     <input type="file" id="newAnimePosterFile" accept="image/*">
                 </div>
+                     <div class="form-group">
+            <label>Select Wide Banner for Top Spotlight (16:9 Landscape)</label>
+            <input type="file" id="newAnimeBannerFile" accept="image/*">
+        </div>
+
                 <button class="btn-watch" style="width:100%;" id="btnCreateAnime" onclick="createNewAnime()">Create Anime</button>
             </div>
 
@@ -2215,6 +2228,68 @@ renderPlayerWithServer = function(srvNum) {
         }
     }
     origRenderServer(srvNum);
+};
+// Dual Cover Upload & Top 10 Ranked Spotlight Banner
+createNewAnime = async function() {
+    const title = document.getElementById("newAnimeTitle").value.trim();
+    const category = document.getElementById("newAnimeCat").value;
+    const type = document.getElementById("newAnimeType").value;
+    const description = document.getElementById("newAnimeDesc").value.trim();
+    const posterFile = document.getElementById("newAnimePosterFile").files[0];
+    const bannerFile = document.getElementById("newAnimeBannerFile") ? document.getElementById("newAnimeBannerFile").files[0] : null;
+
+    if (!title || !posterFile) { alert("Please enter Anime Title and select a Vertical Poster image!"); return; }
+
+    const btn = document.getElementById("btnCreateAnime");
+    btn.innerText = "Uploading Covers..."; btn.disabled = true;
+
+    const posterName = "poster_" + Date.now() + "_" + posterFile.name.replace(/[^a-zA-Z0-9.]/g, "_");
+    const { error: upErr } = await sb.storage.from("Media").upload(posterName, posterFile);
+    if (upErr) { alert("Poster upload error: " + upErr.message); btn.innerText = "Create Anime"; btn.disabled = false; return; }
+    const { data: pubPoster } = sb.storage.from("Media").getPublicUrl(posterName);
+
+    let finalBannerUrl = pubPoster.publicUrl;
+    if (bannerFile) {
+        const bannerName = "banner_" + Date.now() + "_" + bannerFile.name.replace(/[^a-zA-Z0-9.]/g, "_");
+        const { error: bErr } = await sb.storage.from("Media").upload(bannerName, bannerFile);
+        if (!bErr) {
+            const { data: pubBanner } = sb.storage.from("Media").getPublicUrl(bannerName);
+            finalBannerUrl = pubBanner.publicUrl;
+        }
+    }
+
+    const { error: dbErr } = await sb.from("animes").insert([{
+        title, category, type, description,
+        poster_url: pubPoster.publicUrl,
+        banner_url: finalBannerUrl
+    }]);
+
+    btn.innerText = "Create Anime"; btn.disabled = false;
+    if (dbErr) { alert("Database error: " + dbErr.message); return; }
+
+    showToast("Anime Created with Dual Covers!");
+    document.getElementById("newAnimeTitle").value = "";
+    document.getElementById("newAnimeDesc").value = "";
+    document.getElementById("newAnimePosterFile").value = "";
+    if (document.getElementById("newAnimeBannerFile")) document.getElementById("newAnimeBannerFile").value = "";
+    await loadAnimes();
+    switchStudioTab("episode");
+};
+
+setSlide = function(idx) {
+    const top10 = allAnimes.slice(0, 10);
+    if (!top10[idx]) return;
+    sliderIndex = idx;
+    const item = top10[idx];
+    const heroImg = item.banner_url || item.poster_url;
+    document.getElementById("heroBanner").style.backgroundImage = "url('" + heroImg + "')";
+    document.getElementById("heroSpotlightTag").innerText = "#" + (idx + 1) + " TOP SPOTLIGHT";
+    document.getElementById("heroTitle").innerText = item.title;
+    document.getElementById("heroBadge").innerText = item.category || "Hindi Dub";
+    document.getElementById("heroMeta").innerText = (item.type || "Series") + " • " + (item.year || "2027");
+    document.getElementById("heroDesc").innerText = item.description || "Watch complete episodes in HD.";
+    document.getElementById("heroBtn").onclick = () => openAnimeWatch(item, true);
+    document.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
 };
 
 </script>
