@@ -1797,6 +1797,41 @@ setInterval(() => {
         }
     }
 }, 500);
+// 1. Fix both Console Errors permanently
+var currentAnimeObj = null;
+["dl1080", "dl720", "dl480"].forEach(id => {
+    if (!document.getElementById(id)) {
+        const dummy = document.createElement("a");
+        dummy.id = id;
+        dummy.style.display = "none";
+        document.body.appendChild(dummy);
+    }
+});
+
+// 2. Sync currentAnimeObj & Keep Gold Stars Locked Permanently
+const cleanOpenWatch = openAnimeWatch;
+openAnimeWatch = async function(anime, pushHistory) {
+    currentAnimeObj = anime;
+    await cleanOpenWatch(anime, pushHistory);
+    if (typeof refreshRatingDisplay === "function") {
+        await refreshRatingDisplay(anime.id);
+    }
+};
+
+setInterval(() => {
+    const h = window.location.hash;
+    const animeId = currentAnimeObj ? currentAnimeObj.id : (h.startsWith("#watch-") ? h.replace("#watch-", "") : null);
+    if (animeId && document.getElementById("watchView").style.display === "block") {
+        const saved = localStorage.getItem("kaito_my_rating_" + animeId);
+        const score = saved ? parseInt(saved) : 0;
+        if (score > 0) {
+            for (let i = 1; i <= 5; i++) {
+                const st = document.getElementById("star-" + i);
+                if (st) st.style.color = i <= score ? "#ffd700" : "#4b5563";
+            }
+        }
+    }
+}, 500);
 
 </script>
 </body>
