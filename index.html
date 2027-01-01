@@ -2385,6 +2385,85 @@ openAnimeWatch = async function(anime, pushHistory) {
         }, 400);
     }
 };
+// Chunked Upload Support for Large Files (Up to 2GB) directly from Studio!
+uploadNewEpisode = async function() {
+    const animeId = document.getElementById("selectAnimeDropdown").value;
+    const epNum = document.getElementById("newEpNum").value.trim();
+    const fileInput = document.getElementById("newEpVideoFile").files[0];
+    const directUrl = document.getElementById("newEpDirectUrl").value.trim();
+
+    if (!animeId || !epNum || (!fileInput && !directUrl)) {
+        alert("Please select Anime, Episode Number, and either choose a Video File or paste a Link!");
+        return;
+    }
+
+    const btn = document.getElementById("btnPublishEp");
+    btn.disabled = true;
+    let finalVideoUrl = directUrl;
+
+    if (fileInput) {
+        const chunkSize = 20 * 1024 * 1024; // 20MB chunks
+        const totalChunks = Math.ceil(fileInput.size / chunkSize);
+        const uniqueUploadId = "kaito_" + Date.now();
+        const cloudUrl = "https://" + "api.cloudinary" + ".com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/video/upload";
+
+        try {
+            for (let i = 0; i < totalChunks; i++) {
+                const start = i * chunkSize;
+                const end = Math.min(start + chunkSize, fileInput.size);
+                const chunk = fileInput.slice(start, end);
+                const pct = Math.round(((i + 1) / totalChunks) * 100);
+                btn.innerText = `Uploading Large Video... ${pct}%`;
+
+                const fd = new FormData();
+                fd.append("file", chunk);
+                fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+                const res = await fetch(cloudUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-Unique-Upload-Id": uniqueUploadId,
+                        "Content-Range": `bytes ${start}-${end - 1}/${fileInput.size}`
+                    },
+                    body: fd
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
+                if (data.secure_url) finalVideoUrl = data.secure_url;
+            }
+        } catch (err) {
+            alert("Upload Error: " + err.message);
+            btn.innerText = "Publish Episode"; btn.disabled = false;
+            return;
+        }
+    }
+
+    btn.innerText = "Saving Episode...";
+    const { error } = await sb.from("episodes").insert([{
+        anime_id: parseInt(animeId),
+        ep_number: parseInt(epNum),
+        video_url: finalVideoUrl
+    }]);
+
+    btn.innerText = "Publish Episode"; btn.disabled = false;
+    if (error) { alert("Database Error: " + error.message); return; }
+
+    showToast("Episode " + epNum + " Published!");
+    document.getElementById("newEpNum").value = "";
+    document.getElementById("newEpVideoFile").value = "";
+    document.getElementById("newEpDirectUrl").value = "";
+    await loadAnimes();
+
+    // Auto Notification
+    const sel = document.getElementById("selectAnimeDropdown");
+    const animeTitle = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "Anime";
+    await sb.from("site_notifications").insert([{
+        title: "🔥 New Episode Added!",
+        message: `${animeTitle} - Episode ${epNum} is now available in HD!`,
+        anime_id: parseInt(animeId)
+    }]);
+    if (typeof loadNotifications === "function") loadNotifications();
+};
 
 </script>
 </body>
