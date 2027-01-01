@@ -7,7 +7,7 @@
   "theme_color": "#e53935",
   "icons": [
     {
-      "src": "square-crop.jpg",
+     "src": "/kaito-anime/square-crop.jpg",
       "sizes": "512x512",
       "type": "image/jpeg"
     }
