@@ -304,13 +304,18 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
                     <p id="detailDesc" style="color:#bbb; font-size:13px; line-height:1.5;"></p>
                 <div style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
     <span style="font-size:12px; color:#9aa0b4; font-weight:700;">Rate this Anime:</span>
-    <div id="starRatingBar" style="display:flex; gap:4px; font-size:20px; cursor:pointer;">
-        <span onclick="rateAnime(1)" onmouseover="hoverStars(1)" onmouseout="resetStars()">★</span>
-        <span onclick="rateAnime(2)" onmouseover="hoverStars(2)" onmouseout="resetStars()">★</span>
-        <span onclick="rateAnime(3)" onmouseover="hoverStars(3)" onmouseout="resetStars()">★</span>
-        <span onclick="rateAnime(4)" onmouseover="hoverStars(4)" onmouseout="resetStars()">★</span>
-        <span onclick="rateAnime(5)" onmouseover="hoverStars(5)" onmouseout="resetStars()">★</span>
-    </div>
+                       <div style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-size:12px; color:#9aa0b4; font-weight:700;">Rate this Anime:</span>
+                        <div id="starRatingBar" style="display:flex; gap:4px; font-size:22px; cursor:pointer; user-select:none;">
+                            <span id="star-1" onclick="rateAnime(1)" style="color:#4b5563; transition:0.2s;">★</span>
+                            <span id="star-2" onclick="rateAnime(2)" style="color:#4b5563; transition:0.2s;">★</span>
+                            <span id="star-3" onclick="rateAnime(3)" style="color:#4b5563; transition:0.2s;">★</span>
+                            <span id="star-4" onclick="rateAnime(4)" style="color:#4b5563; transition:0.2s;">★</span>
+                            <span id="star-5" onclick="rateAnime(5)" style="color:#4b5563; transition:0.2s;">★</span>
+                        </div>
+                        <span id="ratingSummaryText" style="font-size:12px; color:#ffd700; font-weight:700;">⭐ 0.0 (0 votes)</span>
+                    </div>
+
     <span id="ratingSummaryText" style="font-size:12px; color:#ffd700; font-weight:700;">⭐ 0.0 (0 votes)</span>
 </div>
 
@@ -1572,6 +1577,45 @@ rateAnime = async function(score) {
     if (!currentAnimeObj) return;
     myUserRating = score;
     hoverStars(score);
+    const { error } = await sb.from("anime_ratings").upsert(
+        { anime_id: currentAnimeObj.id, user_id: currentUser.id, rating: score },
+        { onConflict: "anime_id,user_id" }
+    );
+    if (error) { showToast("Rating error: " + error.message); return; }
+    showToast(`You rated ${score} ★!`);
+    await loadAnimeRating(currentAnimeObj.id);
+    renderTop10ByRating();
+};
+function paintStarsPermanent(n) {
+    for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById("star-" + i);
+        if (el) el.style.color = i <= n ? "#ffd700" : "#4b5563";
+    }
+}
+
+loadAnimeRating = async function(animeId) {
+    const { data } = await sb.from("anime_ratings").select("rating, user_id").eq("anime_id", animeId);
+    const count = data ? data.length : 0;
+    const sum = data ? data.reduce((acc, r) => acc + r.rating, 0) : 0;
+    const avg = count > 0 ? (sum / count).toFixed(1) : "0.0";
+    let myScore = 0;
+
+    if (currentUser && data) {
+        const mine = data.find(r => r.user_id === currentUser.id);
+        if (mine) myScore = mine.rating;
+    }
+    const myTag = myScore > 0 ? ` • You rated ${myScore}★` : "";
+    document.getElementById("ratingSummaryText").innerText = `⭐ ${avg} (${count} votes)${myTag}`;
+    paintStarsPermanent(myScore > 0 ? myScore : Math.round(parseFloat(avg)));
+};
+
+rateAnime = async function(score) {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    if (!currentAnimeObj) return;
+    paintStarsPermanent(score);
     const { error } = await sb.from("anime_ratings").upsert(
         { anime_id: currentAnimeObj.id, user_id: currentUser.id, rating: score },
         { onConflict: "anime_id,user_id" }
