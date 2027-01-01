@@ -2101,6 +2101,41 @@ loadComments = async function(animeId) {
         `;
     }).join("");
 };
+// 1. Keep Admin & Member Login Session Active Always
+sb.auth.onAuthStateChange((event, session) => {
+    currentUser = session ? session.user : null;
+    if (typeof checkAuthSession === "function") checkAuthSession();
+});
+
+// 2. Direct One-Click Notification Prompt inside Website (No Browser Settings Needed)
+setTimeout(() => {
+    if ("Notification" in window && Notification.permission === "default" && !sessionStorage.getItem("kaitoNotifAsked")) {
+        sessionStorage.setItem("kaitoNotifAsked", "1");
+        const bar = document.createElement("div");
+        bar.id = "kaitoPushBar";
+        bar.style.cssText = "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1c1e26; border:1px solid #e53935; padding:12px 18px; border-radius:10px; z-index:3000; display:flex; align-items:center; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,0.9); max-width:92%;";
+        bar.innerHTML = `
+            <span style="font-size:22px;">🔔</span>
+            <div style="font-size:12px; color:#f1f5f9;"><b>Get New Episode Alerts!</b><br><span style="color:#9aa0b4;">Turn on notifications for latest Hindi Dub updates.</span></div>
+            <button onclick="allowDirectNotif()" style="background:#e53935; color:#fff; border:none; padding:7px 14px; border-radius:6px; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap;">Allow</button>
+            <span onclick="document.getElementById('kaitoPushBar').remove()" style="color:#888; cursor:pointer; font-size:18px; padding-left:4px;">×</span>
+        `;
+        document.body.appendChild(bar);
+    }
+}, 3000);
+
+function allowDirectNotif() {
+    const bar = document.getElementById("kaitoPushBar");
+    if (bar) bar.remove();
+    if ("Notification" in window) {
+        Notification.requestPermission().then(perm => {
+            if (perm === "granted") {
+                showToast("🔔 Notifications Enabled!");
+                new Notification("KAITO ANIME", { body: "You will now receive instant alerts for new Hindi Dub episodes!", icon: "square-crop.jpg" });
+            }
+        });
+    }
+}
 
 </script>
 </body>
