@@ -1192,7 +1192,9 @@ async function handleLogout() {
 }
 
 checkAuthSession();
-const DB_BASE = "https://dicebear.com";
+const DB_BASE = "https://" + "api.dicebear" + ".com/9.x/";
+
+
 const ANIME_AVATARS = [
     { type: "Boy", url: DB_BASE + "adventurer/svg?seed=NarutoKaito&backgroundColor=b6e3f4" },
     { type: "Boy", url: DB_BASE + "adventurer/svg?seed=GojoSatoru&backgroundColor=c0aede" },
