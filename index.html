@@ -1540,6 +1540,47 @@ loadAnimes = async function() {
     renderTop10ByRating();
 };
 renderTop10ByRating();
+let myUserRating = 0;
+
+resetStars = function() {
+    const fill = myUserRating > 0 ? myUserRating : Math.round(currentAnimeAvgRating);
+    hoverStars(fill);
+};
+
+loadAnimeRating = async function(animeId) {
+    myUserRating = 0;
+    const { data } = await sb.from("anime_ratings").select("rating, user_id").eq("anime_id", animeId);
+    const count = data ? data.length : 0;
+    const sum = data ? data.reduce((acc, r) => acc + r.rating, 0) : 0;
+    const avg = count > 0 ? (sum / count).toFixed(1) : "0.0";
+    currentAnimeAvgRating = parseFloat(avg);
+
+    if (currentUser && data) {
+        const mine = data.find(r => r.user_id === currentUser.id);
+        if (mine) myUserRating = mine.rating;
+    }
+    const myTag = myUserRating > 0 ? ` • You rated ${myUserRating}★` : "";
+    document.getElementById("ratingSummaryText").innerText = `⭐ ${avg} (${count} votes)${myTag}`;
+    resetStars();
+};
+
+rateAnime = async function(score) {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    if (!currentAnimeObj) return;
+    myUserRating = score;
+    hoverStars(score);
+    const { error } = await sb.from("anime_ratings").upsert(
+        { anime_id: currentAnimeObj.id, user_id: currentUser.id, rating: score },
+        { onConflict: "anime_id,user_id" }
+    );
+    if (error) { showToast("Rating error: " + error.message); return; }
+    showToast(`You rated ${score} ★!`);
+    await loadAnimeRating(currentAnimeObj.id);
+    renderTop10ByRating();
+};
 
 </script>
 </body>
