@@ -1,0 +1,15 @@
+{
+  "name": "KAITO ANIME",
+  "short_name": "KAITO ANIME",
+  "start_url": "/kaito-anime/",
+  "display": "standalone",
+  "background_color": "#121318",
+  "theme_color": "#e53935",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
