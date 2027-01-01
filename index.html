@@ -2326,6 +2326,26 @@ loadNotifications = async function() {
         </div>
     `).join("");
 };
+// Send Episode Notification ONLY if Upload Actually Succeeded
+uploadNewEpisode = async function() {
+    const sel = document.getElementById("selectAnimeDropdown");
+    const animeTitle = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "Anime";
+    const animeId = sel ? parseInt(sel.value) : null;
+    const epNum = document.getElementById("newEpNum").value;
+
+    const beforeCount = (await sb.from("episodes").select("id", { count: "exact", head: true }).eq("anime_id", animeId)).count || 0;
+    await origUploadEpNotif();
+    const afterCount = (await sb.from("episodes").select("id", { count: "exact", head: true }).eq("anime_id", animeId)).count || 0;
+
+    if (animeId && afterCount > beforeCount) {
+        await sb.from("site_notifications").insert([{
+            title: "🔥 New Episode Added!",
+            message: `${animeTitle} - Episode ${epNum} is now available in HD!`,
+            anime_id: animeId
+        }]);
+        loadNotifications();
+    }
+};
 
 </script>
 </body>
