@@ -1386,17 +1386,33 @@ function triggerShortenerDownload() {
     window.location.href = YOUR_SHORTENER_LINK;
 }
 
-const origLoadAnimesForDl = loadAnimes;
-loadAnimes = async function() {
-    await origLoadAnimesForDl();
+(function checkPendingDownloadOnReturn() {
     const pendingDl = localStorage.getItem("kaitoPendingDownloadUrl");
     if (pendingDl && isUnlocked()) {
         localStorage.removeItem("kaitoPendingDownloadUrl");
         const directDlUrl = pendingDl.includes("cloudinary.com") ? pendingDl.replace("/upload/", "/upload/fl_attachment/") : pendingDl;
-        showToast("Verification complete! Starting download...");
-        setTimeout(() => { window.open(directDlUrl, "_blank"); }, 1000);
+        
+        const a = document.createElement("a");
+        a.href = directDlUrl;
+        a.download = "";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        setTimeout(() => {
+            const actionBar = document.querySelector(".ep-action-bar");
+            if (actionBar) {
+                const readyBtn = document.createElement("a");
+                readyBtn.href = directDlUrl;
+                readyBtn.download = "";
+                readyBtn.innerText = "✅ Download Ready! Click to Save";
+                readyBtn.style.cssText = "background:#26d07c; color:#000; padding:8px 14px; border-radius:6px; font-weight:800; font-size:13px; text-decoration:none;";
+                actionBar.appendChild(readyBtn);
+            }
+            showToast("✅ Verification done! Downloading started.");
+        }, 1200);
     }
-};
+})();
 
 
 
