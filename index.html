@@ -2634,6 +2634,75 @@ openAnimeWatch = async function(anime, pushHistory) {
     if (typeof loadComments === "function") loadComments(anime.id);
     if (typeof refreshRatingDisplay === "function") refreshRatingDisplay(anime.id);
 };
+// Safe Fix for openAnimeWatch (Prevents null innerText error & restores Episode List)
+openAnimeWatch = async function(anime, pushHistory) {
+    currentAnimeObj = anime;
+    activeAnimeForComment = anime;
+    const homeV = document.getElementById("homeView");
+    const watchV = document.getElementById("watchView");
+    if (homeV) homeV.style.display = "none";
+    if (watchV) watchV.style.display = "block";
+    window.scrollTo(0, 0);
+
+    if (pushHistory) {
+        history.pushState({ animeId: anime.id }, anime.title, "#watch-" + anime.id);
+    }
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+    const pImg = document.getElementById("detailPoster");
+    if (pImg) pImg.src = anime.poster_url;
+    setTxt("detailTitle", anime.title);
+    setTxt("detailBadge", anime.category || "Hindi Dub");
+    setTxt("detailMeta", (anime.type || "Series") + " • " + (anime.year || "2027"));
+    setTxt("detailDesc", anime.description || "Watch complete episodes in HD.");
+
+    const { data: eps } = await sb.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
+    window.allSeriesEpisodes = eps || [];
+    window.currentWatchAnimeObj = anime;
+
+    const totalEps = window.allSeriesEpisodes.length;
+    const totalSeasons = Math.max(1, Math.ceil(totalEps / 12));
+
+    const epListEl = document.getElementById("episodeList");
+    const epPanel = epListEl ? epListEl.parentElement : null;
+    let headerRow = document.getElementById("seasonHeaderRow");
+    if (!headerRow && epPanel) {
+        headerRow = document.createElement("div");
+        headerRow.id = "seasonHeaderRow";
+        headerRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;";
+        const oldH4 = epPanel.querySelector("h4");
+        if (oldH4) oldH4.style.display = "none";
+        epPanel.insertBefore(headerRow, epListEl);
+    }
+
+    if (headerRow) {
+        let optionsHtml = "";
+        for (let s = 1; s <= totalSeasons; s++) {
+            const countInSeason = window.allSeriesEpisodes.slice((s - 1) * 12, s * 12).length;
+            optionsHtml += `<option value="${s}">Season ${s} (${countInSeason}/12)</option>`;
+        }
+        headerRow.innerHTML = `
+            <span style="font-size:15px; font-weight:800; color:#fff;">Episodes</span>
+            <select id="seasonSelectBox" onchange="renderSeasonCards(this.value)" style="background:#232631; color:#fff; border:1px solid #353949; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; outline:none;">
+                ${optionsHtml}
+            </select>
+        `;
+    }
+
+    const savedEp = sessionStorage.getItem("kaito_exact_ep_num_" + anime.id);
+    const targetSeason = savedEp ? Math.ceil(parseInt(savedEp) / 12) : 1;
+    const sBox = document.getElementById("seasonSelectBox");
+    if (sBox) sBox.value = targetSeason;
+
+    renderSeasonCards(targetSeason);
+    if (savedEp) {
+        const targetEp = window.allSeriesEpisodes.find(e => e.ep_number == savedEp);
+        if (targetEp) selectEpisode(targetEp);
+    }
+
+    if (typeof loadComments === "function") loadComments(anime.id);
+    if (typeof refreshRatingDisplay === "function") refreshRatingDisplay(anime.id);
+};
 
 </script>
 </body>
