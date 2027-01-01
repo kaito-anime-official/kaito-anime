@@ -170,6 +170,20 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
     .search-box.mobile-open input { display: block; margin-left: 8px; }
     .search-dropdown { position: fixed; top: 58px; left: 4%; width: 92%; right: auto; }
 }
+.home-content-layout { display: grid; grid-template-columns: 1fr 290px; gap: 24px; align-items: start; }
+.top10-sidebar { background: #191b22; border: 1px solid #262934; border-radius: 10px; padding: 16px; }
+.top10-sidebar h3 { font-size: 17px; font-weight: 800; color: #ff5722; margin-bottom: 14px; border-left: 4px solid #e53935; padding-left: 10px; }
+.top10-item { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-bottom: 1px solid #262934; cursor: pointer; transition: 0.2s; border-radius: 6px; }
+.top10-item:last-child { border-bottom: none; }
+.top10-item:hover { background: #232631; }
+.top10-rank { font-size: 18px; font-weight: 900; color: #ff9eb5; width: 26px; text-align: center; flex-shrink: 0; }
+.top10-item:nth-child(1) .top10-rank { color: #ffd700; font-size: 20px; }
+.top10-item:nth-child(2) .top10-rank { color: #c0c0c0; }
+.top10-item:nth-child(3) .top10-rank { color: #cd7f32; }
+.top10-item img { width: 44px; height: 60px; object-fit: cover; border-radius: 5px; flex-shrink: 0; }
+.top10-info h5 { font-size: 13px; color: #fff; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.top10-info span { font-size: 11px; color: #9aa0b4; }
+@media (max-width: 900px) { .home-content-layout { grid-template-columns: 1fr; } }
 
 </style>
 </head>
@@ -227,15 +241,27 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
 
     <div class="az-bar" id="azBar"></div>
 
-    <section>
-        <div class="section-header">
-            <div class="section-title" id="gridHeading">Latest Hindi Dub Uploads</div>
+       <section>
+        <div class="home-content-layout">
+            <div>
+                <div class="section-header">
+                    <div class="section-title" id="gridHeading">Latest Hindi Dub Uploads</div>
+                </div>
+                <div class="anime-grid" id="animeGrid">
+                    <p style="color:#888;">Loading anime library...</p>
+                </div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <aside class="top10-sidebar">
+                <h3>🏆 Top 10 Trending</h3>
+                <div id="top10ListContainer">
+                    <p style="color:#888; font-size:13px;">Loading Top 10...</p>
+                </div>
+            </aside>
         </div>
-        <div class="anime-grid" id="animeGrid">
-            <p style="color:#888;">Loading anime library...</p>
-        </div>
-        <div class="pagination" id="pagination"></div>
     </section>
+
 </main>
 
 <main id="watchView">
@@ -276,6 +302,18 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
                         <span id="detailInfo">Series • 2027</span>
                     </div>
                     <p id="detailDesc" style="color:#bbb; font-size:13px; line-height:1.5;"></p>
+                <div style="margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+    <span style="font-size:12px; color:#9aa0b4; font-weight:700;">Rate this Anime:</span>
+    <div id="starRatingBar" style="display:flex; gap:4px; font-size:20px; cursor:pointer;">
+        <span onclick="rateAnime(1)" onmouseover="hoverStars(1)" onmouseout="resetStars()">★</span>
+        <span onclick="rateAnime(2)" onmouseover="hoverStars(2)" onmouseout="resetStars()">★</span>
+        <span onclick="rateAnime(3)" onmouseover="hoverStars(3)" onmouseout="resetStars()">★</span>
+        <span onclick="rateAnime(4)" onmouseover="hoverStars(4)" onmouseout="resetStars()">★</span>
+        <span onclick="rateAnime(5)" onmouseover="hoverStars(5)" onmouseout="resetStars()">★</span>
+    </div>
+    <span id="ratingSummaryText" style="font-size:12px; color:#ffd700; font-weight:700;">⭐ 0.0 (0 votes)</span>
+</div>
+
                 </div>
             </div>
          <div style="padding:20px 18px; background:#16181f; border-top:1px solid #262934;">
@@ -1245,14 +1283,18 @@ postComment = async function() {
     const input = document.getElementById("commentInput");
     const text = input.value.trim();
     if (!text || !activeAnimeForComment) return;
-    const userName = (currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0];
-    const avatar = (currentUser.user_metadata && currentUser.user_metadata.avatar_url) ? currentUser.user_metadata.avatar_url : ANIME_AVATARS[0].url;
+    
+    const isAdm = currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const userName = isAdm ? "KAITO ADMIN" : ((currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0]);
+    const avatar = isAdm ? "square-crop.jpg" : ((currentUser.user_metadata && currentUser.user_metadata.avatar_url) ? currentUser.user_metadata.avatar_url : ANIME_AVATARS[0].url);
+    
     const { error } = await sb.from("comments").insert([{ anime_id: activeAnimeForComment.id, user_name: userName, comment_text: text, avatar_url: avatar }]);
     if (error) { showToast("Error posting comment"); return; }
     input.value = "";
     showToast("Comment posted!");
     loadComments(activeAnimeForComment.id);
 };
+
 
 loadComments = async function(animeId) {
     const listDiv = document.getElementById("commentList");
@@ -1425,6 +1467,79 @@ function triggerShortenerDownload() {
 
 
 
+let currentAnimeAvgRating = 0;
+
+function hoverStars(n) {
+    const stars = document.querySelectorAll("#starRatingBar span");
+    stars.forEach((s, idx) => s.style.color = idx < n ? "#ffd700" : "#4b5563");
+}
+
+function resetStars() {
+    hoverStars(Math.round(currentAnimeAvgRating));
+}
+
+async function loadAnimeRating(animeId) {
+    const { data } = await sb.from("anime_ratings").select("rating").eq("anime_id", animeId);
+    const count = data ? data.length : 0;
+    const sum = data ? data.reduce((acc, r) => acc + r.rating, 0) : 0;
+    const avg = count > 0 ? (sum / count).toFixed(1) : "0.0";
+    currentAnimeAvgRating = parseFloat(avg);
+    document.getElementById("ratingSummaryText").innerText = `⭐ ${avg} (${count} votes)`;
+    resetStars();
+}
+
+async function rateAnime(score) {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    if (!currentAnimeObj) return;
+    const { error } = await sb.from("anime_ratings").upsert(
+        { anime_id: currentAnimeObj.id, user_id: currentUser.id, rating: score },
+        { onConflict: "anime_id,user_id" }
+    );
+    if (error) { showToast("Rating error: " + error.message); return; }
+    showToast(`You rated ${score} ★!`);
+    await loadAnimeRating(currentAnimeObj.id);
+    renderTop10ByRating();
+}
+
+const origOpenWatchForRating = openAnimeWatch;
+openAnimeWatch = async function(anime, pushHistory) {
+    await origOpenWatchForRating(anime, pushHistory);
+    loadAnimeRating(anime.id);
+};
+
+async function renderTop10ByRating() {
+    const box = document.getElementById("top10ListContainer");
+    if (!box) return;
+    const { data: allRatings } = await sb.from("anime_ratings").select("anime_id, rating");
+    
+    const ranked = allAnimes.map(a => {
+        const rList = (allRatings || []).filter(r => r.anime_id === a.id);
+        const count = rList.length;
+        const avg = count > 0 ? rList.reduce((s, r) => s + r.rating, 0) / count : 0;
+        return { ...a, avgRating: avg, voteCount: count };
+    }).sort((a, b) => (b.avgRating - a.avgRating) || (b.voteCount - a.voteCount)).slice(0, 10);
+
+    box.innerHTML = ranked.map((item, idx) => `
+        <div class="top10-item" onclick='openAnimeWatch(${JSON.stringify(item).replace(/'/g, "&#39;")}, true)'>
+            <div class="top10-rank">${idx + 1}</div>
+            <img src="${item.poster_url}" alt="${item.title}">
+            <div class="top10-info">
+                <h5>${item.title}</h5>
+                <span style="color:#ffd700; font-weight:700;">⭐ ${item.avgRating.toFixed(1)} (${item.voteCount})</span> • <span>${item.category || 'Hindi Dub'}</span>
+            </div>
+        </div>
+    `).join("");
+}
+
+const origLoadAnimesRank = loadAnimes;
+loadAnimes = async function() {
+    await origLoadAnimesRank();
+    renderTop10ByRating();
+};
+renderTop10ByRating();
 
 </script>
 </body>
