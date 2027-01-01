@@ -2492,60 +2492,6 @@ setInterval(() => {
         }
     }
 }, 300);
-// Auto 12-Episode Season Grouping + AnimeDekho Thumbnail Card List
-(function injectAnimeDekhoCardStyle() {
-    const st = document.createElement("style");
-    st.innerHTML = `
-        .ep-list { display: flex !important; flex-direction: column !important; gap: 8px !important; max-height: 440px !important; overflow-y: auto !important; padding-right: 4px !important; }
-        .ep-btn { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; text-align: left !important; background: #1a1c24 !important; border: 1px solid #2b2e3b !important; padding: 8px 10px !important; border-radius: 8px !important; transition: 0.2s !important; }
-        .ep-btn:hover { background: #232631 !important; }
-        .ep-btn.active { background: #24191e !important; border: 1.5px solid #e53935 !important; box-shadow: 0 0 10px rgba(229, 57, 53, 0.25) !important; }
-        .ep-card-thumb { width: 78px; height: 48px; border-radius: 5px; object-fit: cover; flex-shrink: 0; }
-        .ep-card-meta { display: flex; flex-direction: column; gap: 3px; }
-        .ep-card-num { font-size: 11px; font-weight: 800; color: #ff5722; }
-        .ep-card-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
-    `;
-    document.head.appendChild(st);
-})();
-
-openAnimeWatch = async function(anime, pushHistory) {
-    await origOpenWatchDeck(anime, pushHistory);
-    const { data: eps } = await sb.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
-    window.allSeriesEpisodes = eps || [];
-    window.currentWatchAnimeObj = anime;
-
-    // Automatically group every 12 episodes into Season 1, Season 2, Season 3...
-    const totalEps = window.allSeriesEpisodes.length;
-    const totalSeasons = Math.max(1, Math.ceil(totalEps / 12));
-
-    const epPanel = document.getElementById("episodeList").parentElement;
-    let headerRow = document.getElementById("seasonHeaderRow");
-    if (!headerRow && epPanel) {
-        headerRow = document.createElement("div");
-        headerRow.id = "seasonHeaderRow";
-        headerRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;";
-        const oldH4 = epPanel.querySelector("h4");
-        if (oldH4) oldH4.style.display = "none";
-        epPanel.insertBefore(headerRow, document.getElementById("episodeList"));
-    }
-
-    if (headerRow) {
-        let optionsHtml = "";
-        for (let s = 1; s <= totalSeasons; s++) {
-            const countInSeason = window.allSeriesEpisodes.slice((s - 1) * 12, s * 12).length;
-            optionsHtml += `<option value="${s}">Season ${s} (${countInSeason}/12)</option>`;
-        }
-        headerRow.innerHTML = `
-            <span style="font-size:15px; font-weight:800; color:#fff;">Episodes</span>
-            <select id="seasonSelectBox" onchange="renderSeasonCards(this.value)" style="background:#232631; color:#fff; border:1px solid #353949; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; outline:none;">
-                ${optionsHtml}
-            </select>
-        `;
-    }
-
-    renderSeasonCards(1);
-};
-
 (function restoreCleanEpGrid() {
     const st = document.createElement("style");
     st.innerHTML = `
@@ -2627,6 +2573,7 @@ function renderCleanSeasonEps(sNum, preferredEpNum) {
     const epToPlay = (preferredEpNum && seasonEps.find(e => e.ep_number == preferredEpNum)) || seasonEps[0];
     if (epToPlay) selectEpisode(epToPlay);
 }
+
 
 
 </script>
