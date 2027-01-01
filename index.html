@@ -1,625 +1,639 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KAITO ANIME - Watch Hindi Dub Anime Online</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e53935'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial, sans-serif' font-weight='900' font-size='38'%3EK%3C/text%3E%3C/svg%3E">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #14151a; color: #ffffff; overflow-x: hidden; }
-        
-        /* Navbar */
-        header { display: flex; justify-content: space-between; align-items: center; padding: 14px 4%; background: #191b22; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #262934; gap: 15px; }
-        .logo { font-size: 22px; font-weight: 800; color: #ff5722; display: flex; align-items: center; gap: 8px; letter-spacing: 1px; cursor: pointer; }
-        .logo-icon { background: #e53935; color: #fff; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
-        .logo span { color: #ffffff; }
-        nav { display: flex; gap: 18px; }
-        nav a { color: #b8bcc8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; cursor: pointer; }
-        nav a:hover, nav a.active { color: #ff5722; }
-        .header-right { display: flex; align-items: center; gap: 10px; }
-        .search-box input { background: #232631; border: 1px solid #323646; padding: 8px 14px; border-radius: 20px; color: #fff; outline: none; width: 200px; }
-        .btn-admin-open { background: #232631; color: #ff9eb5; border: 1px solid #383c4e; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .btn-admin-open:hover { background: #e53935; color: #fff; border-color: #e53935; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAITO ANIME - Watch Hindi Dub Anime Online</title>
+<meta name="description" content="KAITO ANIME - Watch and stream the latest Hindi Dub and Multi-Audio anime series and movies in HD for free.">
+<meta name="keywords" content="KAITO ANIME, Hindi Dub Anime, Watch Anime Online, Anime Hindi Dubbed, Multi-Audio Anime">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e53935'/%3E%3Ctext x='50' y='73' font-family='Arial, sans-serif' font-size='68' font-weight='bold' fill='white' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #121318; color: #ffffff; overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; }
 
-        /* Hero Spotlight */
-        .hero { position: relative; min-height: 400px; background-color: #1a1c23; background-size: cover; background-position: center; display: flex; align-items: center; padding: 40px 4%; }
-        .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, #14151a 38%, rgba(20,21,26,0.35)); }
-        .hero-content { position: relative; z-index: 2; max-width: 560px; }
-        .spotlight-tag { color: #ff5722; font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
-        .hero h1 { font-size: 36px; font-weight: 800; margin-bottom: 10px; line-height: 1.15; }
-        .meta { display: flex; gap: 12px; font-size: 13px; color: #b0b3c6; margin-bottom: 14px; align-items: center; }
-        .dub-tag { background: #e53935; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; }
-        .hero p { color: #ccc; font-size: 14px; line-height: 1.5; margin-bottom: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .btn-watch { background: #e53935; color: #fff; padding: 11px 24px; border-radius: 6px; font-weight: 700; border: none; cursor: pointer; font-size: 14px; transition: 0.3s; }
-        .btn-watch:hover { background: #ff5722; }
+/* Header */
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 4%; background: #191b22; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #262934; }
+.logo { font-size: 22px; font-weight: 800; color: #ff5722; display: flex; align-items: center; gap: 10px; letter-spacing: 0.5px; cursor: pointer; }
+.logo-icon { width: 34px; height: 34px; background: #e53935; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+.logo span.white-text { color: #ffffff; }
+nav { display: flex; gap: 18px; align-items: center; }
+nav a { color: #b8bcc8; text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.3s; }
+nav a:hover, nav a.active { color: #ff5722; }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.search-box input { background: #232631; border: 1px solid #323646; padding: 8px 14px; border-radius: 20px; color: #fff; outline: none; width: 190px; font-size: 13px; }
+.admin-btn { background: #232631; color: #ff9eb5; border: 1px solid #383c4d; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+.admin-btn:hover { background: #e53935; color: #fff; border-color: #e53935; }
+.status-bar { font-size: 11px; background: rgba(38, 208, 124, 0.15); color: #26d07c; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
 
-        /* Section & Grid */
-        section { padding: 30px 4%; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .section-title { font-size: 20px; font-weight: 700; border-left: 4px solid #e53935; padding-left: 10px; }
-        .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 20px; }
-        .anime-card { background: transparent; cursor: pointer; transition: 0.3s; }
-        .anime-card:hover { transform: translateY(-5px); }
-        .poster-wrap { position: relative; border-radius: 8px; overflow: hidden; height: 245px; background: #1e2029; border: 1px solid #262934; }
-        .poster-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .badge-lang { position: absolute; bottom: 8px; left: 8px; background: #e53935; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.6); }
-        .card-info { padding-top: 8px; }
-        .card-info h4 { font-size: 14px; font-weight: 600; color: #f1f1f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
-        .card-info p { font-size: 12px; color: #8c90a6; }
+/* Hero */
+.hero { position: relative; height: 420px; background-color: #1a1c23; background-size: cover; background-position: center; display: flex; align-items: center; padding: 0 4%; }
+.hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, #121318 38%, rgba(18,19,24,0.3)); }
+.hero-content { position: relative; z-index: 2; max-width: 560px; }
+.spotlight-tag { color: #ff5722; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; margin-bottom: 8px; text-transform: uppercase; }
+.hero h1 { font-size: 38px; font-weight: 800; margin-bottom: 10px; line-height: 1.15; }
+.meta { display: flex; gap: 10px; font-size: 13px; color: #b0b3c6; margin-bottom: 14px; align-items: center; }
+.dub-tag { background: #e53935; color: #fff; padding: 3px 9px; border-radius: 4px; font-weight: 700; font-size: 12px; }
+.hero p { color: #ccc; font-size: 14px; line-height: 1.5; margin-bottom: 22px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.btn-watch { background: #e53935; color: #fff; padding: 11px 26px; border-radius: 6px; font-weight: 700; border: none; cursor: pointer; font-size: 14px; transition: 0.3s; }
+.btn-watch:hover { background: #ff5722; }
 
-        /* Pagination (1, 2, 3, 4 ... Next) */
-        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 35px; flex-wrap: wrap; }
-        .page-btn { background: #232631; color: #ccc; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; }
-        .page-btn:hover { background: #323646; color: #fff; }
-        .page-btn.active { background: #e53935; color: #fff; }
-        .page-dots { color: #888; padding: 0 4px; }
+/* Grid */
+main { flex: 1; }
+section { padding: 30px 4%; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.section-title { font-size: 20px; font-weight: 700; border-left: 4px solid #e53935; padding-left: 10px; }
+.anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 20px; }
+.anime-card { background: transparent; cursor: pointer; transition: 0.3s; }
+.anime-card:hover { transform: translateY(-5px); }
+.poster-wrap { position: relative; border-radius: 8px; overflow: hidden; height: 245px; background: #1e2029; border: 1px solid #262934; }
+.poster-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.badge-lang { position: absolute; bottom: 8px; left: 8px; background: #e53935; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+.card-info { padding-top: 8px; }
+.card-info h4 { font-size: 14px; font-weight: 600; color: #f1f1f1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+.card-info p { font-size: 12px; color: #8c90a6; }
 
-        /* Modals */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 999; justify-content: center; align-items: center; padding: 15px; overflow-y: auto; }
-        .modal-box { background: #1c1e26; padding: 28px; border-radius: 12px; max-width: 460px; width: 100%; border: 1px solid #2e313d; position: relative; max-height: 90vh; overflow-y: auto; }
-        .modal-box h3 { margin-bottom: 12px; color: #ff5722; }
-        .modal-box p { font-size: 14px; color: #ccc; margin-bottom: 18px; line-height: 1.5; }
-        .close-btn { position: absolute; top: 12px; right: 15px; color: #fff; font-size: 22px; cursor: pointer; z-index: 10; background: rgba(0,0,0,0.6); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+/* Pagination */
+.pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 35px; flex-wrap: wrap; }
+.page-btn { background: #232631; color: #ccc; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.page-btn.active { background: #e53935; color: #fff; }
 
-        /* Watch & Episode Player Modal */
-        .watch-box { max-width: 880px; width: 100%; background: #191b22; border-radius: 12px; overflow: hidden; border: 1px solid #2e313d; position: relative; max-height: 92vh; overflow-y: auto; }
-        .video-container { width: 100%; background: #000; position: relative; aspect-ratio: 16 / 9; }
-        .video-container video, .video-container iframe { width: 100%; height: 100%; border: none; display: block; }
-        .watch-details { padding: 20px; }
-        .watch-details h2 { font-size: 22px; margin-bottom: 8px; }
-        .watch-meta { display: flex; gap: 10px; font-size: 13px; color: #aaa; margin-bottom: 12px; align-items: center; }
-        .watch-desc { font-size: 14px; color: #ccc; line-height: 1.6; margin-bottom: 20px; }
-        .ep-section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: #ff5722; }
-        .ep-list { display: flex; flex-wrap: wrap; gap: 8px; }
-        .ep-btn { background: #262936; color: #fff; border: 1px solid #363a4c; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s; }
-        .ep-btn:hover, .ep-btn.active { background: #e53935; border-color: #e53935; }
+/* Footer */
+footer { background: #191b22; border-top: 1px solid #262934; padding: 35px 4% 20px; margin-top: 40px; }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-bottom: 25px; }
+.footer-col h4 { color: #fff; font-size: 16px; margin-bottom: 12px; border-left: 3px solid #e53935; padding-left: 8px; }
+.footer-col p { color: #9aa0b4; font-size: 13px; line-height: 1.6; }
+.footer-bottom { text-align: center; padding-top: 18px; border-top: 1px solid #262934; color: #787e91; font-size: 12px; }
 
-        /* Admin Form Styles */
-        .form-group { text-align: left; margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 13px; color: #bbb; margin-bottom: 5px; font-weight: 600; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; background: #14151a; border: 1px solid #323646; padding: 10px; border-radius: 6px; color: #fff; font-size: 14px; outline: none; }
-        .admin-tabs { display: flex; gap: 10px; margin-bottom: 18px; border-bottom: 1px solid #2e313d; padding-bottom: 10px; }
-        .tab-btn { flex: 1; background: #232631; color: #ccc; border: none; padding: 9px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-        .tab-btn.active { background: #e53935; color: #fff; }
-        .status-bar { font-size: 12px; color: #26d07c; font-weight: 600; }
-        .toast { position: fixed; bottom: 20px; right: 20px; background: #26d07c; color: #000; padding: 12px 20px; border-radius: 8px; font-weight: 700; z-index: 2000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
-        @media (max-width: 768px) { nav { display: none; } .search-box input { width: 140px; } }
-    </style>
+/* Modals */
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center; padding: 15px; overflow-y: auto; }
+.modal-box { background: #1c1e26; padding: 28px; border-radius: 12px; max-width: 480px; width: 100%; border: 1px solid #2e313d; position: relative; }
+.modal-box h3 { margin-bottom: 12px; color: #ff5722; }
+.modal-box p { font-size: 14px; color: #ccc; margin-bottom: 18px; line-height: 1.5; }
+.close-modal { position: absolute; top: 12px; right: 16px; color: #aaa; font-size: 24px; cursor: pointer; }
+
+/* Player & Details */
+.player-modal-box { max-width: 900px; width: 100%; background: #191b22; border-radius: 12px; overflow: hidden; border: 1px solid #2e313d; position: relative; margin: auto; }
+.video-container { width: 100%; background: #000; position: relative; aspect-ratio: 16/9; }
+.video-container video, .video-container iframe { width: 100%; height: 100%; border: none; }
+.anime-details-panel { padding: 22px; }
+.details-header { display: flex; gap: 18px; margin-bottom: 18px; }
+.details-poster { width: 110px; height: 155px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.ep-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ep-btn { background: #232631; color: #fff; border: 1px solid #353949; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.ep-btn.active { background: #e53935; border-color: #e53935; }
+
+/* Admin Studio */
+.form-group { margin-bottom: 14px; text-align: left; }
+.form-group label { display: block; font-size: 12px; color: #b0b3c6; margin-bottom: 5px; font-weight: 600; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; background: #232631; border: 1px solid #353949; padding: 10px; border-radius: 6px; color: #fff; font-size: 13px; outline: none; }
+.tab-btns { display: flex; gap: 8px; margin-bottom: 18px; }
+.tab-btn { flex: 1; padding: 9px; background: #232631; border: none; color: #ccc; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.tab-btn.active { background: #e53935; color: #fff; }
+.progress-wrap { background: #232631; border-radius: 8px; overflow: hidden; height: 22px; margin-top: 10px; display: none; }
+.progress-bar { height: 100%; background: #26d07c; width: 0%; transition: 0.2s; text-align: center; font-size: 12px; font-weight: 700; color: #000; line-height: 22px; }
+.toast { position: fixed; bottom: 20px; right: 20px; background: #26d07c; color: #000; padding: 12px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; z-index: 2000; display: none; }
+@media (max-width: 768px) { nav { display: none; } .search-box input { width: 135px; } }
+</style>
 </head>
 <body>
 
 <div class="toast" id="toastMsg"></div>
 
 <header>
-    <div class="logo" onclick="resetFilters()">
+    <div class="logo" onclick="resetHome()">
         <div class="logo-icon">K</div>
-        <div>KAITO <span>ANIME</span></div>
+        <div>KAITO <span class="white-text">ANIME</span></div>
+        <span id="unlockStatus" class="status-bar"></span>
     </div>
     <nav>
-        <a class="active" onclick="filterCategory('All', this)">All Hindi Dub</a>
-        <a onclick="filterType('Series', this)">Series</a>
-        <a onclick="filterType('Movie', this)">Movies</a>
-        <a onclick="filterCategory('Multi-Audio', this)">Multi-Audio</a>
+        <a href="#" class="active" onclick="resetHome()">Hindi Dub</a>
+        <a href="#" onclick="filterCategory('Series')">Series</a>
+        <a href="#" onclick="filterCategory('Movie')">Movies</a>
+        <a href="#" onclick="filterCategory('Multi-Audio')">Multi-Audio</a>
     </nav>
     <div class="header-right">
-        <span id="unlockStatus" class="status-bar"></span>
         <div class="search-box">
-            <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="handleSearch()">
+            <input type="text" id="searchInput" placeholder="Search anime..." onkeyup="filterGrid()">
         </div>
-        <button class="btn-admin-open" onclick="openAdminModal()">Admin</button>
+        <button class="admin-btn" id="adminToggleBtn" onclick="openAdminModal()">Admin</button>
     </div>
 </header>
 
-<div class="hero" id="heroBanner">
+<div class="hero" id="heroBanner" style="background-image: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1400&q=80');">
     <div class="hero-content">
         <div class="spotlight-tag">#1 HINDI DUB SPOTLIGHT</div>
         <h1 id="heroTitle">KAITO ANIME</h1>
         <div class="meta">
-            <span class="dub-tag" id="heroCat">Hindi Dub</span>
+            <span class="dub-tag" id="heroBadge">Hindi Dub</span>
             <span id="heroMeta">Series • 2027</span>
         </div>
-        <p id="heroDesc">Welcome to KAITO ANIME! Watch exclusive Hindi Dub anime series and movies directly in HD.</p>
+        <p id="heroDesc">Welcome to KAITO ANIME! Watch exclusive Hindi Dub anime series and movies in HD.</p>
         <button class="btn-watch" id="heroBtn">▶ Watch Now</button>
     </div>
 </div>
 
-<section>
-    <div class="section-header">
-        <div class="section-title">Latest Hindi Dub Uploads</div>
-    </div>
-    <div class="anime-grid" id="animeGrid">
-        <p style="color:#888;">Loading anime library...</p>
-    </div>
-    <div class="pagination" id="pagination"></div>
-</section>
+<main>
+    <section>
+        <div class="section-header">
+            <div class="section-title" id="gridHeading">Latest Hindi Dub Uploads</div>
+        </div>
+        <div class="anime-grid" id="animeGrid">
+            <p style="color:#888;">Loading anime library...</p>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </section>
+</main>
 
-<!-- 12-Hour Shortener Lock Modal -->
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>About KAITO ANIME</h4>
+            <p>KAITO ANIME is a dedicated platform to watch Hindi Dub and Multi-Audio anime series and movies online in high quality.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Disclaimer</h4>
+            <p>KAITO ANIME does not claim ownership of any third-party media. All copyrights belong to their respective owners.</p>
+        </div>
+    </div>
+    <div class="footer-bottom">© 2027 KAITO ANIME. All Rights Reserved.</div>
+</footer>
+
 <div class="modal" id="adModal">
     <div class="modal-box" style="text-align:center;">
-        <span class="close-btn" onclick="closeModals()">×</span>
         <h3>🔒 Unlock 12 Hours Ad-Free</h3>
-        <p>Complete a quick verification link once to unlock <b>all Hindi Dub episodes for 12 hours</b> without any ads.</p>
-        <button class="btn-watch" style="width:100%;" onclick="goToShortener()">Verify Now & Unlock (12 Hours)</button>
+        <p>Complete a quick shortlink verification once to unlock all episodes on <b>KAITO ANIME</b> for the next <b>12 hours</b>.</p>
+        <button class="btn-watch" onclick="goToShortener()">Verify Now (Unlock 12 Hours)</button>
+        <br><br>
+        <span style="color:#888; font-size:13px; cursor:pointer;" onclick="closeAllModals()">Cancel</span>
     </div>
 </div>
 
-<!-- Video Player & Description Modal -->
-<div class="modal" id="watchModal">
-    <div class="watch-box">
-        <span class="close-btn" onclick="closeModals()">×</span>
-        <div class="video-container" id="playerWrapper"></div>
-        <div class="watch-details">
-            <h2 id="watchTitle">Anime Title</h2>
-            <div class="watch-meta">
-                <span class="dub-tag" id="watchCategory">Hindi Dub</span>
-                <span id="watchInfo">Series • 2027</span>
+<div class="modal" id="playerModal">
+    <div class="player-modal-box">
+        <span class="close-modal" style="z-index:20; background:rgba(0,0,0,0.7); padding:2px 10px; border-radius:50%; color:#fff;" onclick="closeAllModals()">×</span>
+        <div class="video-container" id="videoContainer"></div>
+        <div class="anime-details-panel">
+            <div class="details-header">
+                <img id="detailPoster" class="details-poster" src="" alt="">
+                <div>
+                    <h2 id="detailTitle" style="margin-bottom:6px;"></h2>
+                    <div class="meta">
+                        <span class="dub-tag" id="detailCat">Hindi Dub</span>
+                        <span id="detailInfo">Series • 2027</span>
+                    </div>
+                    <p id="detailDesc" style="color:#b8bcc8; font-size:13px; line-height:1.5;"></p>
+                </div>
             </div>
-            <p class="watch-desc" id="watchDesc">Anime description goes here.</p>
-            <div class="ep-section-title">Episodes</div>
+            <h4 style="font-size:14px; color:#ff9eb5;">Select Episode:</h4>
             <div class="ep-list" id="episodeButtons"></div>
         </div>
     </div>
 </div>
 
-<!-- Admin Panel Modal (Login & Upload) -->
 <div class="modal" id="adminModal">
     <div class="modal-box">
-        <span class="close-btn" onclick="closeModals()">×</span>
+        <span class="close-modal" onclick="closeAllModals()">×</span>
         
-        <!-- Login View -->
         <div id="adminLoginView">
             <h3>Admin Login</h3>
-            <p>Only authorized admin can upload posters and episodes.</p>
+            <p>Sign in to upload posters and episodes to KAITO ANIME.</p>
             <div class="form-group">
                 <label>Admin Email</label>
-                <input type="email" id="adminEmail" placeholder="Enter your email">
+                <input type="email" id="adminEmail" placeholder="Enter your admin email">
             </div>
             <div class="form-group">
                 <label>Password</label>
                 <input type="password" id="adminPass" placeholder="Enter your password">
             </div>
-            <button class="btn-watch" style="width:100%;" onclick="adminLogin()">Login</button>
+            <button class="btn-watch" style="width:100%;" onclick="loginAdmin()">Login to Studio</button>
         </div>
 
-        <!-- Dashboard View -->
-        <div id="adminDashboardView" style="display:none;">
+        <div id="adminStudioView" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
                 <h3 style="margin:0;">Creator Studio</h3>
-                <button onclick="adminLogout()" style="background:#333; color:#fff; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; font-size:12px;">Logout</button>
+                <button onclick="logoutAdmin()" style="background:#2e313d; color:#fff; border:none; padding:5px 10px; border-radius:4px; font-size:11px; cursor:pointer;">Logout</button>
             </div>
 
-            <div class="admin-tabs">
-                <button class="tab-btn active" id="tabNewAnime" onclick="switchAdminTab('anime')">1. New Anime (Poster)</button>
-                <button class="tab-btn" id="tabAddEp" onclick="switchAdminTab('episode')">2. Upload Episode</button>
+            <div class="tab-btns">
+                <button class="tab-btn active" id="tabNewAnime" onclick="switchStudioTab('anime')">1. New Anime (Poster)</button>
+                <button class="tab-btn" id="tabNewEp" onclick="switchStudioTab('episode')">2. Upload Episode</button>
             </div>
 
-            <!-- Tab 1: Create New Anime with Gallery Poster -->
             <div id="formNewAnime">
                 <div class="form-group">
-                    <label>Anime Name</label>
-                    <input type="text" id="newTitle" placeholder="e.g. Solo Leveling">
+                    <label>Anime Title *</label>
+                    <input type="text" id="newAnimeTitle" placeholder="e.g. Naruto Shippuden">
                 </div>
-                <div class="form-group">
-                    <label>Category Badge</label>
-                    <select id="newCategory">
-                        <option value="Hindi Dub">Hindi Dub</option>
-                        <option value="Multi-Audio">Multi-Audio</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Type & Year</label>
-                    <div style="display:flex; gap:10px;">
-                        <select id="newType">
+                <div style="display:flex; gap:10px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>Audio Badge</label>
+                        <select id="newAnimeCat">
+                            <option value="Hindi Dub">Hindi Dub</option>
+                            <option value="Multi-Audio">Multi-Audio</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Type</label>
+                        <select id="newAnimeType">
                             <option value="Series">Series</option>
                             <option value="Movie">Movie</option>
                         </select>
-                        <input type="text" id="newYear" value="2027" placeholder="Year">
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Description / Story</label>
-                    <textarea id="newDesc" rows="3" placeholder="Write short story of this anime..."></textarea>
+                    <textarea id="newAnimeDesc" rows="3" placeholder="Write anime story..."></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Poster Image (From Gallery)</label>
-                    <input type="file" id="newPosterFile" accept="image/*">
+                    <label>Select Poster Image from Gallery *</label>
+                    <input type="file" id="newAnimePosterFile" accept="image/*">
                 </div>
-                <button class="btn-watch" id="btnSaveAnime" style="width:100%;" onclick="uploadNewAnime()">Create Anime</button>
+                <button class="btn-watch" id="btnCreateAnime" style="width:100%;" onclick="createNewAnime()">Create Anime</button>
             </div>
 
-            <!-- Tab 2: Upload Episode Video to Existing Anime -->
-            <div id="formAddEp" style="display:none;">
+            <div id="formNewEpisode" style="display:none;">
                 <div class="form-group">
-                    <label>Select Anime</label>
-                    <select id="selectAnimeId"></select>
+                    <label>Select Anime *</label>
+                    <select id="selectAnimeDropdown"></select>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <div class="form-group" style="width:90px;">
+                        <label>Ep No. *</label>
+                        <input type="number" id="newEpNum" value="1" min="1">
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Episode Title (Optional)</label>
+                        <input type="text" id="newEpTitle" placeholder="e.g. Homecoming">
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label>Episode Number</label>
-                    <input type="number" id="epNumber" value="1" min="1">
+                    <label>Upload Video from Gallery (Large HD Videos Supported)</label>
+                    <input type="file" id="newEpVideoFile" accept="video/*">
                 </div>
                 <div class="form-group">
-                    <label>Episode Title (Optional)</label>
-                    <input type="text" id="epTitle" placeholder="e.g. Episode 1 Hindi Dub">
+                    <label>OR Paste Direct Video / Embed Link</label>
+                    <input type="text" id="newEpVideoLink" placeholder="https://...">
                 </div>
-                <div class="form-group">
-                    <label>Upload Video from Gallery (Max 50MB)</label>
-                    <input type="file" id="epVideoFile" accept="video/*">
+                <div class="progress-wrap" id="uploadProgressWrap">
+                    <div class="progress-bar" id="uploadProgressBar">0%</div>
                 </div>
-                <div class="form-group">
-                    <label>OR Paste Direct Video / Embed Link (For large videos)</label>
-                    <input type="text" id="epVideoLink" placeholder="https://...">
-                </div>
-                <button class="btn-watch" id="btnSaveEp" style="width:100%;" onclick="uploadEpisode()">Publish Episode</button>
+                <button class="btn-watch" id="btnUploadEp" style="width:100%; margin-top:10px;" onclick="uploadNewEpisode()">Publish Episode</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Supabase Configuration (Connected to your project)
-    const SUPABASE_URL = "https://vgbnzkrikvjjepqxhwcp.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_8tL4fUlz5zCtJEbORjQD-w_4KARoMg_";
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const YOUR_SHORTENER_LINK = "?verify=kaito12h";
 
-    // Put your Shortener Link here after going live (destination must be: your-site-url/?verify=kaito12h)
-    const YOUR_SHORTENER_LINK = "?verify=kaito12h";
+const SUPABASE_URL = "https://vgbnzkrikvjjepqxhwcp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_8tL4fUlz5zCtJEbORjQD-w_4KARoMg_";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let allAnimes = [];
-    let filteredAnimes = [];
-    let currentPage = 1;
-    const itemsPerPage = 18;
-    let pendingAnime = null;
+const CLOUDINARY_CLOUD_NAME = "shnbu0fy";
+const CLOUDINARY_UPLOAD_PRESET = "qmytx3la";
 
-    function showToast(msg) {
-        const t = document.getElementById("toastMsg");
-        t.innerText = msg;
-        t.style.display = "block";
-        setTimeout(() => { t.style.display = "none"; }, 3500);
+let allAnimes = [];
+let filteredAnimes = [];
+let currentPage = 1;
+const itemsPerPage = 18;
+let pendingAnimeObj = null;
+
+function showToast(msg) {
+    const t = document.getElementById("toastMsg");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 3500);
+}
+
+function handleVerificationReturn() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("verify") === "kaito12h") {
+        const twelveHours = new Date().getTime() + (12 * 60 * 60 * 1000);
+        localStorage.setItem("kaitoUnlockUntil", twelveHours);
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast("Unlocked! Enjoy 12 hours ad-free anime.");
     }
+}
 
-    // Check URL for Shortener Verification (?verify=kaito12h)
-    function checkUrlVerification() {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("verify") === "kaito12h") {
-            const twelveHoursLater = new Date().getTime() + (12 * 60 * 60 * 1000);
-            localStorage.setItem("kaitoUnlockUntil", twelveHoursLater);
-            window.history.replaceState({}, document.title, window.location.pathname);
-            showToast("Unlocked! Enjoy 12 hours of ad-free anime.");
-        }
+function isUnlocked() {
+    const until = localStorage.getItem("kaitoUnlockUntil");
+    const now = new Date().getTime();
+    if (until && now < parseInt(until)) {
+        const hrs = Math.ceil((parseInt(until) - now) / (1000 * 60 * 60));
+        document.getElementById("unlockStatus").innerText = "Ad-Free (" + hrs + "h)";
+        return true;
     }
+    document.getElementById("unlockStatus").innerText = "";
+    return false;
+}
 
-    function checkUnlockStatus() {
-        const unlockUntil = localStorage.getItem("kaitoUnlockUntil");
-        const now = new Date().getTime();
-        if (unlockUntil && now < parseInt(unlockUntil)) {
-            const hoursLeft = Math.ceil((parseInt(unlockUntil) - now) / (1000 * 60 * 60));
-            document.getElementById("unlockStatus").innerText = "Ad-Free (" + hoursLeft + "h)";
-            return true;
-        }
-        document.getElementById("unlockStatus").innerText = "";
-        return false;
-    }
-
-    function goToShortener() {
+function goToShortener() {
+    if (YOUR_SHORTENER_LINK === "?verify=kaito12h") {
+        window.location.href = "?verify=kaito12h";
+    } else {
         window.location.href = YOUR_SHORTENER_LINK;
     }
+}
 
-    // Load Animes from Supabase
-    async function loadAnimes() {
-        const { data, error } = await db.from("animes").select("*").order("created_at", { ascending: false });
-        if (error) {
-            console.error(error);
-            return;
-        }
-        allAnimes = data || [];
-        filteredAnimes = [...allAnimes];
-        updateHeroSpotlight();
-        renderPage(1);
+async function loadAnimes() {
+    const { data, error } = await sb.from("animes").select("*").order("created_at", { ascending: false });
+    if (error) {
+        document.getElementById("animeGrid").innerHTML = "<p style='color:#ff5722;'>Error loading database.</p>";
+        return;
+    }
+    allAnimes = data || [];
+    filteredAnimes = [...allAnimes];
+
+    if (allAnimes.length > 0) {
+        const top = allAnimes[0];
+        document.getElementById("heroBanner").style.backgroundImage = "url('" + top.poster_url + "')";
+        document.getElementById("heroTitle").innerText = top.title;
+        document.getElementById("heroBadge").innerText = top.category || "Hindi Dub";
+        document.getElementById("heroMeta").innerText = (top.type || "Series") + " • " + (top.year || "2027");
+        document.getElementById("heroDesc").innerText = top.description || "Watch complete episodes in HD.";
+        document.getElementById("heroBtn").onclick = () => handleAnimeClick(top);
+    }
+    renderGrid(1);
+    updateDropdown();
+}
+
+function renderGrid(page) {
+    currentPage = page;
+    const grid = document.getElementById("animeGrid");
+    if (filteredAnimes.length === 0) {
+        grid.innerHTML = "<p style='color:#888;'>No anime uploaded yet. Click Admin to upload your first anime!</p>";
+        document.getElementById("pagination").innerHTML = "";
+        return;
     }
 
-    function updateHeroSpotlight() {
-        if (allAnimes.length > 0) {
-            const top = allAnimes[0];
-            document.getElementById("heroBanner").style.backgroundImage = "url('" + top.poster_url + "')";
-            document.getElementById("heroTitle").innerText = top.title;
-            document.getElementById("heroCat").innerText = top.category;
-            document.getElementById("heroMeta").innerText = top.type + " • " + top.year;
-            document.getElementById("heroDesc").innerText = top.description || "Watch complete Hindi Dub episodes on KAITO ANIME.";
-            document.getElementById("heroBtn").onclick = () => handleAnimeClick(top);
-        } else {
-            document.getElementById("heroBtn").onclick = () => openAdminModal();
-        }
+    const start = (page - 1) * itemsPerPage;
+    const slice = filteredAnimes.slice(start, start + itemsPerPage);
+
+    grid.innerHTML = "";
+    slice.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "anime-card";
+        card.onclick = () => handleAnimeClick(item);
+        card.innerHTML = '<div class="poster-wrap"><img src="' + item.poster_url + '" alt=""><span class="badge-lang">' + (item.category || 'Hindi Dub') + '</span></div><div class="card-info"><h4>' + item.title + '</h4><p>' + (item.year || '2027') + ' • ' + (item.type || 'Series') + '</p></div>';
+        grid.appendChild(card);
+    });
+
+    renderPagination();
+}
+
+function renderPagination() {
+    const totalPages = Math.ceil(filteredAnimes.length / itemsPerPage);
+    const pag = document.getElementById("pagination");
+    if (totalPages <= 1) { pag.innerHTML = ""; return; }
+    let html = "";
+    for (let i = 1; i <= totalPages; i++) {
+        html += '<button class="page-btn ' + (i === currentPage ? 'active' : '') + '" onclick="renderGrid(' + i + ')">' + i + '</button>';
+    }
+    pag.innerHTML = html;
+}
+
+function handleAnimeClick(anime) {
+    if (isUnlocked()) {
+        openAnimePlayer(anime);
+    } else {
+        pendingAnimeObj = anime;
+        document.getElementById("adModal").style.display = "flex";
+    }
+}
+
+async function openAnimePlayer(anime) {
+    document.getElementById("detailPoster").src = anime.poster_url;
+    document.getElementById("detailTitle").innerText = anime.title;
+    document.getElementById("detailCat").innerText = anime.category || "Hindi Dub";
+    document.getElementById("detailInfo").innerText = (anime.type || "Series") + " • " + (anime.year || "2027");
+    document.getElementById("detailDesc").innerText = anime.description || "No description available.";
+    document.getElementById("playerModal").style.display = "flex";
+
+    const epDiv = document.getElementById("episodeButtons");
+    const vidBox = document.getElementById("videoContainer");
+    epDiv.innerHTML = "<span style='color:#888; font-size:13px;'>Loading episodes...</span>";
+    vidBox.innerHTML = "";
+
+    const { data: eps } = await sb.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
+    if (!eps || eps.length === 0) {
+        epDiv.innerHTML = "<span style='color:#888; font-size:13px;'>Episodes coming soon!</span>";
+        return;
     }
 
-    function renderPage(page) {
-        currentPage = page;
-        const grid = document.getElementById("animeGrid");
-        if (filteredAnimes.length === 0) {
-            grid.innerHTML = "<p style='color:#888; grid-column:1/-1;'>No anime uploaded yet. Click <b>Admin</b> at the top right to upload your first anime!</p>";
-            document.getElementById("pagination").innerHTML = "";
-            return;
-        }
+    epDiv.innerHTML = "";
+    eps.forEach((ep, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "ep-btn" + (idx === 0 ? " active" : "");
+        btn.innerText = "Ep " + ep.ep_number + (ep.ep_title ? ": " + ep.ep_title : "");
+        btn.onclick = () => {
+            document.querySelectorAll(".ep-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            playSource(ep.video_url);
+        };
+        epDiv.appendChild(btn);
+    });
+    playSource(eps[0].video_url);
+}
 
-        const start = (page - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
-        const pageItems = filteredAnimes.slice(start, end);
+function playSource(url) {
+    const vidBox = document.getElementById("videoContainer");
+    if (url.includes(".mp4") || url.includes(".webm") || url.includes("cloudinary.com") || url.includes("supabase.co")) {
+        vidBox.innerHTML = '<video src="' + url + '" controls autoplay playsinline></video>';
+    } else {
+        vidBox.innerHTML = '<iframe src="' + url + '" allowfullscreen></iframe>';
+    }
+}
 
-        grid.innerHTML = pageItems.map(anime => `
-            <div class="anime-card" onclick='handleAnimeClick(${JSON.stringify(anime).replace(/'/g, "&#39;")})'>
-                <div class="poster-wrap">
-                    <img src="${anime.poster_url}" alt="${anime.title}">
-                    <span class="badge-lang">${anime.category}</span>
-                </div>
-                <div class="card-info">
-                    <h4>${anime.title}</h4>
-                    <p>${anime.year} • ${anime.type}</p>
-                </div>
-            </div>
-        `).join("");
+function resetHome() {
+    filteredAnimes = [...allAnimes];
+    document.getElementById("gridHeading").innerText = "Latest Hindi Dub Uploads";
+    renderGrid(1);
+}
+function filterCategory(cat) {
+    filteredAnimes = allAnimes.filter(a => a.type === cat || a.category === cat);
+    document.getElementById("gridHeading").innerText = cat + " Anime";
+    renderGrid(1);
+}
+function filterGrid() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    filteredAnimes = allAnimes.filter(a => a.title.toLowerCase().includes(q));
+    renderGrid(1);
+}
 
-        renderPagination();
+async function checkAdminSession() {
+    const { data } = await sb.auth.getSession();
+    if (data.session) {
+        document.getElementById("adminToggleBtn").innerText = "Studio";
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminStudioView").style.display = "block";
+    } else {
+        document.getElementById("adminToggleBtn").innerText = "Admin";
+        document.getElementById("adminLoginView").style.display = "block";
+        document.getElementById("adminStudioView").style.display = "none";
+    }
+}
+
+function openAdminModal() {
+    checkAdminSession();
+    document.getElementById("adminModal").style.display = "flex";
+}
+
+async function loginAdmin() {
+    const email = document.getElementById("adminEmail").value;
+    const password = document.getElementById("adminPass").value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { alert("Login failed: " + error.message); return; }
+    showToast("Logged in to Creator Studio!");
+    checkAdminSession();
+}
+
+async function logoutAdmin() {
+    await sb.auth.signOut();
+    checkAdminSession();
+    closeAllModals();
+}
+
+function switchStudioTab(tab) {
+    document.getElementById("tabNewAnime").classList.toggle("active", tab === "anime");
+    document.getElementById("tabNewEp").classList.toggle("active", tab === "episode");
+    document.getElementById("formNewAnime").style.display = tab === "anime" ? "block" : "none";
+    document.getElementById("formNewEpisode").style.display = tab === "episode" ? "block" : "none";
+}
+
+function updateDropdown() {
+    const sel = document.getElementById("selectAnimeDropdown");
+    sel.innerHTML = allAnimes.map(a => '<option value="' + a.id + '">' + a.title + '</option>').join("");
+}
+
+async function createNewAnime() {
+    const title = document.getElementById("newAnimeTitle").value.trim();
+    const category = document.getElementById("newAnimeCat").value;
+    const type = document.getElementById("newAnimeType").value;
+    const description = document.getElementById("newAnimeDesc").value.trim();
+    const file = document.getElementById("newAnimePosterFile").files[0];
+
+    if (!title || !file) { alert("Please enter Anime Title and select a Poster image!"); return; }
+
+    const btn = document.getElementById("btnCreateAnime");
+    btn.innerText = "Uploading Poster...";
+    btn.disabled = true;
+
+    const fileName = "poster_" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.]/g, "_");
+    const { error: upErr } = await sb.storage.from("Media").upload(fileName, file);
+    if (upErr) {
+        alert("Poster upload error: " + upErr.message);
+        btn.innerText = "Create Anime"; btn.disabled = false; return;
     }
 
-    function renderPagination() {
-        const totalPages = Math.ceil(filteredAnimes.length / itemsPerPage);
-        const pagDiv = document.getElementById("pagination");
-        if (totalPages <= 1) { pagDiv.innerHTML = ""; return; }
+    const { data: pubUrl } = sb.storage.from("Media").getPublicUrl(fileName);
+    const { error: dbErr } = await sb.from("animes").insert([{
+        title, category, type, description, poster_url: pubUrl.publicUrl
+    }]);
 
-        let html = "";
-        if (currentPage > 1) html += `<button class="page-btn" onclick="renderPage(${currentPage - 1})">Prev</button>`;
-        for (let i = 1; i <= totalPages; i++) {
-            html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="renderPage(${i})">${i}</button>`;
-        }
-        if (currentPage < totalPages) html += `<button class="page-btn" onclick="renderPage(${currentPage + 1})">Next</button>`;
-        pagDiv.innerHTML = html;
-    }
+    btn.innerText = "Create Anime"; btn.disabled = false;
+    if (dbErr) { alert("Database error: " + dbErr.message); return; }
 
-    // Handle Clicking an Anime Card
-    async function handleAnimeClick(anime) {
-        if (!checkUnlockStatus()) {
-            pendingAnime = anime;
-            document.getElementById("adModal").style.display = "flex";
-            return;
-        }
-        openWatchModal(anime);
-    }
+    showToast("Anime Created! Now upload Episode 1.");
+    document.getElementById("newAnimeTitle").value = "";
+    document.getElementById("newAnimeDesc").value = "";
+    document.getElementById("newAnimePosterFile").value = "";
+    await loadAnimes();
+    switchStudioTab("episode");
+}
 
-    async function openWatchModal(anime) {
-        document.getElementById("watchTitle").innerText = anime.title;
-        document.getElementById("watchCategory").innerText = anime.category;
-        document.getElementById("watchInfo").innerText = anime.type + " • " + anime.year;
-        document.getElementById("watchDesc").innerText = anime.description || "No description available.";
-        
-        const epDiv = document.getElementById("episodeButtons");
-        const player = document.getElementById("playerWrapper");
-        epDiv.innerHTML = "<span style='color:#888; font-size:13px;'>Loading episodes...</span>";
-        player.innerHTML = "";
-        document.getElementById("watchModal").style.display = "flex";
+function uploadToCloudinary(file) {
+    return new Promise((resolve, reject) => {
+        const url = "https://api.cloudinary.com/v1_1/" + CLOUDINARY_CLOUD_NAME + "/video/upload";
+        const xhr = new XMLHttpRequest();
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
-        const { data: eps } = await db.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
-        if (!eps || eps.length === 0) {
-            epDiv.innerHTML = "<span style='color:#888; font-size:13px;'>No episodes uploaded for this anime yet.</span>";
-            return;
-        }
+        const progWrap = document.getElementById("uploadProgressWrap");
+        const progBar = document.getElementById("uploadProgressBar");
+        progWrap.style.display = "block";
+        progBar.style.width = "0%";
+        progBar.innerText = "0%";
 
-        epDiv.innerHTML = "";
-        eps.forEach((ep, idx) => {
-            const btn = document.createElement("button");
-            btn.className = "ep-btn" + (idx === 0 ? " active" : "");
-            btn.innerText = "Ep " + ep.ep_number + (ep.ep_title ? ": " + ep.ep_title : "");
-            btn.onclick = () => {
-                document.querySelectorAll(".ep-btn").forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                playVideoSource(ep.video_url);
-            };
-            epDiv.appendChild(btn);
+        xhr.upload.addEventListener("progress", (e) => {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded * 100) / e.total);
+                progBar.style.width = percent + "%";
+                progBar.innerText = "Uploading: " + percent + "%";
+            }
         });
 
-        playVideoSource(eps[0].video_url);
-    }
-
-    function playVideoSource(url) {
-        const player = document.getElementById("playerWrapper");
-        if (url.includes(".mp4") || url.includes(".webm") || url.includes("supabase.co/storage")) {
-            player.innerHTML = `<video controls autoplay playsinline src="${url}"></video>`;
-        } else {
-            player.innerHTML = `<iframe src="${url}" allowfullscreen allow="autoplay"></iframe>`;
-        }
-    }
-
-    function closeModals() {
-        document.getElementById("adModal").style.display = "none";
-        document.getElementById("watchModal").style.display = "none";
-        document.getElementById("adminModal").style.display = "none";
-        document.getElementById("playerWrapper").innerHTML = "";
-    }
-
-    // Filters & Search
-    function filterCategory(cat, el) {
-        setActiveNav(el);
-        filteredAnimes = cat === "All" ? [...allAnimes] : allAnimes.filter(a => a.category === cat);
-        renderPage(1);
-    }
-
-    function filterType(type, el) {
-        setActiveNav(el);
-        filteredAnimes = allAnimes.filter(a => a.type === type);
-        renderPage(1);
-    }
-
-    function resetFilters() {
-        filteredAnimes = [...allAnimes];
-        renderPage(1);
-    }
-
-    function handleSearch() {
-        const q = document.getElementById("searchInput").value.toLowerCase();
-        filteredAnimes = allAnimes.filter(a => a.title.toLowerCase().includes(q));
-        renderPage(1);
-    }
-
-    function setActiveNav(el) {
-        document.querySelectorAll("nav a").forEach(a => a.classList.remove("active"));
-        if (el) el.classList.add("active");
-    }
-
-    // Admin Authentication & Uploads
-    async function openAdminModal() {
-        document.getElementById("adminModal").style.display = "flex";
-        const { data: { session } } = await db.auth.getSession();
-        if (session) {
-            showDashboard();
-        } else {
-            document.getElementById("adminLoginView").style.display = "block";
-            document.getElementById("adminDashboardView").style.display = "none";
-        }
-    }
-
-    async function adminLogin() {
-        const email = document.getElementById("adminEmail").value;
-        const password = document.getElementById("adminPass").value;
-        const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) {
-            alert("Login failed: " + error.message);
-        } else {
-            showToast("Logged in as Admin!");
-            showDashboard();
-        }
-    }
-
-    async function adminLogout() {
-        await db.auth.signOut();
-        closeModals();
-        showToast("Logged out.");
-    }
-
-    function showDashboard() {
-        document.getElementById("adminLoginView").style.display = "none";
-        document.getElementById("adminDashboardView").style.display = "block";
-        populateAnimeDropdown();
-    }
-
-    function switchAdminTab(tab) {
-        document.getElementById("tabNewAnime").classList.toggle("active", tab === "anime");
-        document.getElementById("tabAddEp").classList.toggle("active", tab === "episode");
-        document.getElementById("formNewAnime").style.display = tab === "anime" ? "block" : "none";
-        document.getElementById("formAddEp").style.display = tab === "episode" ? "block" : "none";
-        if (tab === "episode") populateAnimeDropdown();
-    }
-
-    function populateAnimeDropdown() {
-        const sel = document.getElementById("selectAnimeId");
-        sel.innerHTML = allAnimes.map(a => `<option value="${a.id}">${a.title}</option>`).join("");
-    }
-
-    // Upload Poster to 'Media' bucket and Create Anime
-    async function uploadNewAnime() {
-        const title = document.getElementById("newTitle").value.trim();
-        const category = document.getElementById("newCategory").value;
-        const type = document.getElementById("newType").value;
-        const year = document.getElementById("newYear").value.trim();
-        const description = document.getElementById("newDesc").value.trim();
-        const fileInput = document.getElementById("newPosterFile");
-
-        if (!title || fileInput.files.length === 0) {
-            alert("Please enter Anime Name and select a Poster image from gallery.");
-            return;
-        }
-
-        const btn = document.getElementById("btnSaveAnime");
-        btn.innerText = "Uploading Poster...";
-        btn.disabled = true;
-
-        const file = fileInput.files[0];
-        const fileName = "posters/" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9.]/g, "_");
-
-        const { error: upErr } = await db.storage.from("Media").upload(fileName, file);
-        if (upErr) {
-            alert("Poster upload error: " + upErr.message);
-            btn.innerText = "Create Anime";
-            btn.disabled = false;
-            return;
-        }
-
-        const { data: pubUrl } = db.storage.from("Media").getPublicUrl(fileName);
-
-        const { error: dbErr } = await db.from("animes").insert([{
-            title, category, type, year, description, poster_url: pubUrl.publicUrl
-        }]);
-
-        btn.innerText = "Create Anime";
-        btn.disabled = false;
-
-        if (dbErr) {
-            alert("Database error: " + dbErr.message);
-        } else {
-            showToast("Anime created! Now upload episodes.");
-            document.getElementById("newTitle").value = "";
-            document.getElementById("newDesc").value = "";
-            fileInput.value = "";
-            await loadAnimes();
-            switchAdminTab("episode");
-        }
-    }
-
-    // Upload Episode Video to 'Media' bucket or save Embed URL
-    async function uploadEpisode() {
-        const anime_id = document.getElementById("selectAnimeId").value;
-        const ep_number = parseInt(document.getElementById("epNumber").value);
-        const ep_title = document.getElementById("epTitle").value.trim();
-        const videoFile = document.getElementById("epVideoFile").files[0];
-        let video_url = document.getElementById("epVideoLink").value.trim();
-
-        if (!anime_id) {
-            alert("Please create an Anime first!");
-            return;
-        }
-        if (!videoFile && !video_url) {
-            alert("Please select a video from gallery OR paste a video link.");
-            return;
-        }
-
-        const btn = document.getElementById("btnSaveEp");
-        btn.innerText = "Uploading Episode...";
-        btn.disabled = true;
-
-        if (videoFile) {
-            const fileName = "videos/" + Date.now() + "_" + videoFile.name.replace(/[^a-zA-Z0-9.]/g, "_");
-            const { error: upErr } = await db.storage.from("Media").upload(fileName, videoFile);
-            if (upErr) {
-                alert("Video upload error (File may exceed 50MB free limit): " + upErr.message);
-                btn.innerText = "Publish Episode";
-                btn.disabled = false;
-                return;
+        xhr.onreadystatechange = () => {
+            if (xhr.readyState === 4) {
+                progWrap.style.display = "none";
+                if (xhr.status === 200) {
+                    const resp = JSON.parse(xhr.responseText);
+                    resolve(resp.secure_url);
+                } else {
+                    reject(new Error("Cloudinary upload failed (" + xhr.status + ")"));
+                }
             }
-            const { data: pubUrl } = db.storage.from("Media").getPublicUrl(fileName);
-            video_url = pubUrl.publicUrl;
+        };
+
+        xhr.open("POST", url, true);
+        xhr.send(formData);
+    });
+}
+
+async function uploadNewEpisode() {
+    const animeId = document.getElementById("selectAnimeDropdown").value;
+    const epNum = document.getElementById("newEpNum").value;
+    const epTitle = document.getElementById("newEpTitle").value.trim();
+    const videoFile = document.getElementById("newEpVideoFile").files[0];
+    let videoUrl = document.getElementById("newEpVideoLink").value.trim();
+
+    if (!animeId) { alert("Please create an Anime first!"); return; }
+    if (!videoFile && !videoUrl) { alert("Please select a video file from gallery OR paste a video link!"); return; }
+
+    const btn = document.getElementById("btnUploadEp");
+    btn.innerText = "Uploading Video... Please wait";
+    btn.disabled = true;
+
+    try {
+        if (videoFile) {
+            videoUrl = await uploadToCloudinary(videoFile);
         }
 
-        const { error: dbErr } = await db.from("episodes").insert([{
-            anime_id, ep_number, ep_title, video_url
+        const { error: dbErr } = await sb.from("episodes").insert([{
+            anime_id: parseInt(animeId),
+            ep_number: parseInt(epNum),
+            ep_title: epTitle,
+            video_url: videoUrl
         }]);
 
+        if (dbErr) throw new Error(dbErr.message);
+
+        showToast("Episode " + epNum + " Published Successfully!");
+        document.getElementById("newEpNum").value = parseInt(epNum) + 1;
+        document.getElementById("newEpTitle").value = "";
+        document.getElementById("newEpVideoFile").value = "";
+        document.getElementById("newEpVideoLink").value = "";
+    } catch (err) {
+        alert("Upload Error: " + err.message);
+    } finally {
         btn.innerText = "Publish Episode";
         btn.disabled = false;
-
-        if (dbErr) {
-            alert("Error saving episode: " + dbErr.message);
-        } else {
-            showToast("Episode " + ep_number + " published!");
-            document.getElementById("epNumber").value = ep_number + 1;
-            document.getElementById("epTitle").value = "";
-            document.getElementById("epVideoFile").value = "";
-            document.getElementById("epVideoLink").value = "";
-        }
     }
+}
 
-    // Initialize
-    checkUrlVerification();
-    checkUnlockStatus();
-    loadAnimes();
+function closeAllModals() {
+    document.getElementById("adModal").style.display = "none";
+    document.getElementById("playerModal").style.display = "none";
+    document.getElementById("adminModal").style.display = "none";
+    document.getElementById("videoContainer").innerHTML = "";
+}
+
+handleVerificationReturn();
+isUnlocked();
+checkAdminSession();
+loadAnimes();
 </script>
 </body>
 </html>
