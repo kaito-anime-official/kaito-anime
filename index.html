@@ -2291,6 +2291,41 @@ setSlide = function(idx) {
     document.getElementById("heroBtn").onclick = () => openAnimeWatch(item, true);
     document.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
 };
+// Fix Duplicate Notifications: Show Browser Alert Strictly ONCE per New Notification
+loadNotifications = async function() {
+    const { data } = await sb.from("site_notifications").select("*").order("created_at", { ascending: false }).limit(15);
+    const listBox = document.getElementById("notifListContainer");
+    const badge = document.getElementById("notifBadge");
+    if (!data || data.length === 0 || !listBox) return;
+
+    const latestId = data[0].id;
+    const lastAlertedId = parseInt(localStorage.getItem("kaitoLastAlertedNotif") || "0");
+    const lastSeenId = parseInt(localStorage.getItem("kaitoLastSeenNotif") || "0");
+    const unreadCount = data.filter(n => n.id > lastSeenId).length;
+
+    if (unreadCount > 0 && badge) {
+        badge.style.display = "inline-block";
+        badge.innerText = unreadCount;
+    } else if (badge) {
+        badge.style.display = "none";
+    }
+
+    // Trigger system popup ONLY ONCE if latestId is strictly greater than lastAlertedId
+    if (latestId > lastAlertedId) {
+        localStorage.setItem("kaitoLastAlertedNotif", latestId);
+        if ("Notification" in window && Notification.permission === "granted" && lastAlertedId !== 0) {
+            new Notification(data[0].title, { body: data[0].message, icon: "square-crop.jpg" });
+        }
+    }
+
+    listBox.innerHTML = data.map(n => `
+        <div onclick="openNotifTarget(${n.anime_id})" style="padding:9px 10px; border-bottom:1px solid #262934; cursor:pointer; border-radius:6px;">
+            <div style="font-size:12px; font-weight:800; color:#ff9eb5; margin-bottom:2px;">${n.title}</div>
+            <div style="font-size:12px; color:#e2e8f0; line-height:1.4;">${n.message}</div>
+            <div style="font-size:10px; color:#787e91; margin-top:3px;">${new Date(n.created_at).toLocaleDateString()}</div>
+        </div>
+    `).join("");
+};
 
 </script>
 </body>
