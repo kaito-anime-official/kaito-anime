@@ -2136,6 +2136,21 @@ function allowDirectNotif() {
         });
     }
 }
+// Auto-Convert Any YouTube Link into Clean YouTube Player
+const origRenderServer = renderPlayerWithServer;
+renderPlayerWithServer = function(srvNum) {
+    if (isUnlocked() && activeEpisode && activeEpisode.video_url) {
+        const rawUrl = activeEpisode.video_url.trim();
+        const ytMatch = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch && ytMatch[1]) {
+            const vidBox = document.getElementById("videoContainer");
+            if (plyrInstance) { plyrInstance.destroy(); plyrInstance = null; }
+            vidBox.innerHTML = `<iframe src="https://youtube.com{ytMatch[1]}?rel=0&modestbranding=1&autoplay=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" style="width:100%; height:100%; border:none;"></iframe>`;
+            return;
+        }
+    }
+    origRenderServer(srvNum);
+};
 
 </script>
 </body>
