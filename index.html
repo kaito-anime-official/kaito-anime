@@ -2546,95 +2546,16 @@ openAnimeWatch = async function(anime, pushHistory) {
     renderSeasonCards(1);
 };
 
-function renderSeasonCards(seasonNum) {
-    const sNum = parseInt(seasonNum) || 1;
-    const startIdx = (sNum - 1) * 12;
-    const seasonEps = (window.allSeriesEpisodes || []).slice(startIdx, startIdx + 12);
-    window.currentAnimeEpisodes = seasonEps;
+(function restoreCleanEpGrid() {
+    const st = document.createElement("style");
+    st.innerHTML = `
+        .ep-list { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 8px !important; max-height: 360px !important; overflow-y: auto !important; }
+        .ep-btn { display: block !important; text-align: center !important; padding: 10px 6px !important; border-radius: 6px !important; font-weight: 700 !important; font-size: 13px !important; background: #1e2029 !important; border: 1px solid #2e3240 !important; color: #fff !important; }
+        .ep-btn.active { background: #e53935 !important; border-color: #e53935 !important; }
+    `;
+    document.head.appendChild(st);
+})();
 
-    const listBox = document.getElementById("episodeList");
-    const anime = window.currentWatchAnimeObj;
-    if (!listBox || !anime) return;
-
-    if (seasonEps.length === 0) {
-        listBox.innerHTML = "<p style='color:#888; font-size:12px;'>No episodes uploaded yet.</p>";
-        return;
-    }
-
-    const thumbImg = anime.banner_url || anime.poster_url;
-    listBox.innerHTML = seasonEps.map((ep, idx) => {
-        const epInSeason = idx + 1;
-        const isCurrent = activeEpisode && activeEpisode.id === ep.id;
-        return `
-            <button class="ep-btn ${isCurrent ? 'active' : ''}" data-epnum="${ep.ep_number}" onclick='selectEpisode(${JSON.stringify(ep).replace(/'/g, "&#39;")})'>
-                <img src="${thumbImg}" class="ep-card-thumb" alt="Ep ${ep.ep_number}">
-                <div class="ep-card-meta">
-                    <span class="ep-card-num">S${sNum} E${epInSeason}</span>
-                    <span class="ep-card-title">Episode ${ep.ep_number} (Hindi Dub)</span>
-                </div>
-            </button>
-        `;
-    }).join("");
-
-    if (seasonEps[0] && (!activeEpisode || !seasonEps.some(e => e.id === activeEpisode.id))) {
-        selectEpisode(seasonEps[0]);
-    }
-}
-// Fix Click Freeze: Directly Open Watch View & Render Season Cards Safely
-openAnimeWatch = async function(anime, pushHistory) {
-    currentAnimeObj = anime;
-    activeAnimeForComment = anime;
-    document.getElementById("homeView").style.display = "none";
-    document.getElementById("watchView").style.display = "block";
-    window.scrollTo(0, 0);
-
-    if (pushHistory) {
-        history.pushState({ animeId: anime.id }, anime.title, "#watch-" + anime.id);
-    }
-
-    document.getElementById("detailPoster").src = anime.poster_url;
-    document.getElementById("detailTitle").innerText = anime.title;
-    document.getElementById("detailBadge").innerText = anime.category || "Hindi Dub";
-    document.getElementById("detailMeta").innerText = (anime.type || "Series") + " • " + (anime.year || "2027");
-    document.getElementById("detailDesc").innerText = anime.description || "Watch complete episodes in HD.";
-
-    const { data: eps } = await sb.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
-    window.allSeriesEpisodes = eps || [];
-    window.currentWatchAnimeObj = anime;
-
-    const totalEps = window.allSeriesEpisodes.length;
-    const totalSeasons = Math.max(1, Math.ceil(totalEps / 12));
-
-    const epPanel = document.getElementById("episodeList").parentElement;
-    let headerRow = document.getElementById("seasonHeaderRow");
-    if (!headerRow && epPanel) {
-        headerRow = document.createElement("div");
-        headerRow.id = "seasonHeaderRow";
-        headerRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;";
-        const oldH4 = epPanel.querySelector("h4");
-        if (oldH4) oldH4.style.display = "none";
-        epPanel.insertBefore(headerRow, document.getElementById("episodeList"));
-    }
-
-    if (headerRow) {
-        let optionsHtml = "";
-        for (let s = 1; s <= totalSeasons; s++) {
-            const countInSeason = window.allSeriesEpisodes.slice((s - 1) * 12, s * 12).length;
-            optionsHtml += `<option value="${s}">Season ${s} (${countInSeason}/12)</option>`;
-        }
-        headerRow.innerHTML = `
-            <span style="font-size:15px; font-weight:800; color:#fff;">Episodes</span>
-            <select id="seasonSelectBox" onchange="renderSeasonCards(this.value)" style="background:#232631; color:#fff; border:1px solid #353949; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; outline:none;">
-                ${optionsHtml}
-            </select>
-        `;
-    }
-
-    renderSeasonCards(1);
-    if (typeof loadComments === "function") loadComments(anime.id);
-    if (typeof refreshRatingDisplay === "function") refreshRatingDisplay(anime.id);
-};
-// Safe Fix for openAnimeWatch (Prevents null innerText error & restores Episode List)
 openAnimeWatch = async function(anime, pushHistory) {
     currentAnimeObj = anime;
     activeAnimeForComment = anime;
@@ -2644,24 +2565,18 @@ openAnimeWatch = async function(anime, pushHistory) {
     if (watchV) watchV.style.display = "block";
     window.scrollTo(0, 0);
 
-    if (pushHistory) {
-        history.pushState({ animeId: anime.id }, anime.title, "#watch-" + anime.id);
-    }
+    if (pushHistory) history.pushState({ animeId: anime.id }, anime.title, "#watch-" + anime.id);
 
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
     const pImg = document.getElementById("detailPoster");
     if (pImg) pImg.src = anime.poster_url;
     setTxt("detailTitle", anime.title);
     setTxt("detailBadge", anime.category || "Hindi Dub");
-    setTxt("detailMeta", (anime.type || "Series") + " • " + (anime.year || "2027"));
     setTxt("detailDesc", anime.description || "Watch complete episodes in HD.");
 
     const { data: eps } = await sb.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
     window.allSeriesEpisodes = eps || [];
-    window.currentWatchAnimeObj = anime;
-
-    const totalEps = window.allSeriesEpisodes.length;
-    const totalSeasons = Math.max(1, Math.ceil(totalEps / 12));
+    const totalSeasons = Math.max(1, Math.ceil(window.allSeriesEpisodes.length / 12));
 
     const epListEl = document.getElementById("episodeList");
     const epPanel = epListEl ? epListEl.parentElement : null;
@@ -2676,17 +2591,12 @@ openAnimeWatch = async function(anime, pushHistory) {
     }
 
     if (headerRow) {
-        let optionsHtml = "";
+        let opts = "";
         for (let s = 1; s <= totalSeasons; s++) {
-            const countInSeason = window.allSeriesEpisodes.slice((s - 1) * 12, s * 12).length;
-            optionsHtml += `<option value="${s}">Season ${s} (${countInSeason}/12)</option>`;
+            const cnt = window.allSeriesEpisodes.slice((s - 1) * 12, s * 12).length;
+            opts += `<option value="${s}">Season ${s} (${cnt}/12)</option>`;
         }
-        headerRow.innerHTML = `
-            <span style="font-size:15px; font-weight:800; color:#fff;">Episodes</span>
-            <select id="seasonSelectBox" onchange="renderSeasonCards(this.value)" style="background:#232631; color:#fff; border:1px solid #353949; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; outline:none;">
-                ${optionsHtml}
-            </select>
-        `;
+        headerRow.innerHTML = `<span style="font-size:15px; font-weight:800; color:#fff;">Episodes</span><select id="seasonSelectBox" onchange="renderCleanSeasonEps(this.value)" style="background:#232631; color:#fff; border:1px solid #353949; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700;">${opts}</select>`;
     }
 
     const savedEp = sessionStorage.getItem("kaito_exact_ep_num_" + anime.id);
@@ -2694,15 +2604,30 @@ openAnimeWatch = async function(anime, pushHistory) {
     const sBox = document.getElementById("seasonSelectBox");
     if (sBox) sBox.value = targetSeason;
 
-    renderSeasonCards(targetSeason);
-    if (savedEp) {
-        const targetEp = window.allSeriesEpisodes.find(e => e.ep_number == savedEp);
-        if (targetEp) selectEpisode(targetEp);
-    }
-
+    renderCleanSeasonEps(targetSeason, savedEp);
     if (typeof loadComments === "function") loadComments(anime.id);
     if (typeof refreshRatingDisplay === "function") refreshRatingDisplay(anime.id);
 };
+
+function renderCleanSeasonEps(sNum, preferredEpNum) {
+    const s = parseInt(sNum) || 1;
+    const seasonEps = (window.allSeriesEpisodes || []).slice((s - 1) * 12, s * 12);
+    window.currentAnimeEpisodes = seasonEps;
+    const listBox = document.getElementById("episodeList");
+    if (!listBox) return;
+
+    if (seasonEps.length === 0) { listBox.innerHTML = "<p style='color:#888; font-size:12px; grid-column:1/-1;'>No episodes yet.</p>"; return; }
+
+    listBox.innerHTML = seasonEps.map(ep => `
+        <button class="ep-btn" data-epnum="${ep.ep_number}" onclick='selectEpisode(${JSON.stringify(ep).replace(/'/g, "&#39;")})'>
+            Ep ${ep.ep_number}
+        </button>
+    `).join("");
+
+    const epToPlay = (preferredEpNum && seasonEps.find(e => e.ep_number == preferredEpNum)) || seasonEps[0];
+    if (epToPlay) selectEpisode(epToPlay);
+}
+
 
 </script>
 </body>
