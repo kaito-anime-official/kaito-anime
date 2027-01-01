@@ -217,6 +217,22 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
             </div>
             <div class="search-dropdown" id="searchDropdown"></div>
         </div>
+             <div style="position:relative; display:inline-block;" id="notifBellWrap">
+            <button onclick="toggleNotifMenu()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; width:36px; height:36px; border-radius:6px; cursor:pointer; font-size:16px; position:relative; display:flex; align-items:center; justify-content:center;">
+                🔔
+                <span id="notifBadge" style="display:none; position:absolute; top:-5px; right:-5px; background:#e53935; color:#fff; font-size:10px; font-weight:800; padding:1px 5px; border-radius:10px;">0</span>
+            </button>
+            <div id="notifDropdown" style="display:none; position:absolute; right:0; top:44px; width:290px; background:#1c1e26; border:1px solid #353949; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.9); z-index:400; max-height:340px; overflow-y:auto;">
+                <div style="padding:10px 14px; border-bottom:1px solid #262934; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:13px; font-weight:800; color:#ff5722;">🔔 Notifications</span>
+                    <button onclick="enableBrowserPush()" style="background:#26d07c; color:#000; border:none; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:800; cursor:pointer;">Enable Alerts</button>
+                </div>
+                <div id="notifListContainer" style="padding:8px;">
+                    <p style="color:#888; font-size:12px; padding:10px;">No notifications yet.</p>
+                </div>
+            </div>
+        </div>
+
         <button class="admin-btn" id="memberBtn" onclick="openMemberModal()" style="background:#e53935; color:#fff; border:none;">Create Account</button>
 <button class="admin-btn" id="adminToggleBtn" onclick="openAdminOnlyModal()">Admin</button>
 
@@ -1832,6 +1848,259 @@ setInterval(() => {
         }
     }
 }, 500);
+// Auto-inject Admin Broadcast Box inside Creator Studio
+(function injectBroadcastBox() {
+    const studio = document.getElementById("adminStudioView");
+    const tabs = studio ? studio.querySelector(".tab-btns") : null;
+    if (studio && tabs && !document.getElementById("adminBroadcastMsg")) {
+        const box = document.createElement("div");
+        box.style.cssText = "background:#16181f; border:1px solid #2e313d; padding:10px; border-radius:8px; margin-bottom:14px;";
+        box.innerHTML = `
+            <label style="font-size:11px; color:#ff9eb5; font-weight:700; display:block; margin-bottom:6px;">📢 Send Notification to Everyone:</label>
+            <div style="display:flex; gap:6px;">
+                <input type="text" id="adminBroadcastMsg" placeholder="e.g. New Hindi Dub Episode Out Now!" style="flex:1; background:#232631; border:1px solid #353949; padding:7px 10px; border-radius:5px; color:#fff; font-size:12px; outline:none;">
+                <button onclick="sendAdminBroadcast()" style="background:#e53935; color:#fff; border:none; padding:7px 12px; border-radius:5px; font-size:12px; font-weight:700; cursor:pointer;">Send</button>
+            </div>
+        `;
+        studio.insertBefore(box, tabs);
+    }
+})();
+
+async function sendAdminBroadcast() {
+    const inp = document.getElementById("adminBroadcastMsg");
+    const msg = inp ? inp.value.trim() : "";
+    if (!msg) return;
+    const { error } = await sb.from("site_notifications").insert([{
+        title: "📢 KAITO ANIME Update",
+        message: msg,
+        anime_id: null
+    }]);
+    if (error) { showToast("Error: " + error.message); return; }
+    inp.value = "";
+    showToast("🔔 Notification sent to everyone!");
+    loadNotifications();
+}
+
+const origUploadEpNotif = uploadNewEpisode;
+uploadNewEpisode = async function() {
+    const sel = document.getElementById("selectAnimeDropdown");
+    const animeTitle = sel && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "Anime";
+    const animeId = sel ? parseInt(sel.value) : null;
+    const epNum = document.getElementById("newEpNum").value;
+
+    await origUploadEpNotif();
+
+    if (animeId) {
+        await sb.from("site_notifications").insert([{
+            title: "🔥 New Episode Added!",
+            message: `${animeTitle} - Episode ${epNum} is now available in HD!`,
+            anime_id: animeId
+        }]);
+        loadNotifications();
+    }
+};
+
+async function loadNotifications() {
+    const { data } = await sb.from("site_notifications").select("*").order("created_at", { ascending: false }).limit(15);
+    const listBox = document.getElementById("notifListContainer");
+    const badge = document.getElementById("notifBadge");
+    if (!data || data.length === 0 || !listBox) return;
+
+    const lastSeenId = parseInt(localStorage.getItem("kaitoLastSeenNotif") || "0");
+    const unreadCount = data.filter(n => n.id > lastSeenId).length;
+
+    if (unreadCount > 0 && badge) {
+        badge.style.display = "inline-block";
+        badge.innerText = unreadCount;
+        if ("Notification" in window && Notification.permission === "granted" && data[0].id > lastSeenId) {
+            new Notification(data[0].title, { body: data[0].message, icon: "square-crop.jpg" });
+        }
+    } else if (badge) {
+        badge.style.display = "none";
+    }
+
+    listBox.innerHTML = data.map(n => `
+        <div onclick="openNotifTarget(${n.anime_id})" style="padding:9px 10px; border-bottom:1px solid #262934; cursor:pointer; border-radius:6px; transition:0.2s;" onmouseover="this.style.background='#262936'" onmouseout="this.style.background='transparent'">
+            <div style="font-size:12px; font-weight:800; color:#ff9eb5; margin-bottom:2px;">${n.title}</div>
+            <div style="font-size:12px; color:#e2e8f0; line-height:1.4;">${n.message}</div>
+            <div style="font-size:10px; color:#787e91; margin-top:3px;">${new Date(n.created_at).toLocaleDateString()}</div>
+        </div>
+    `).join("");
+}
+
+function toggleNotifMenu() {
+    const drop = document.getElementById("notifDropdown");
+    const isOpening = drop.style.display !== "block";
+    drop.style.display = isOpening ? "block" : "none";
+    if (isOpening) {
+        sb.from("site_notifications").select("id").order("id", { ascending: false }).limit(1).then(({ data }) => {
+            if (data && data[0]) {
+                localStorage.setItem("kaitoLastSeenNotif", data[0].id);
+                const badge = document.getElementById("notifBadge");
+                if (badge) badge.style.display = "none";
+            }
+        });
+    }
+}
+
+function openNotifTarget(animeId) {
+    document.getElementById("notifDropdown").style.display = "none";
+    if (animeId) {
+        const target = allAnimes.find(a => a.id == animeId);
+        if (target) openAnimeWatch(target, true);
+    }
+}
+
+function enableBrowserPush() {
+    if ("Notification" in window) {
+        Notification.requestPermission().then(perm => {
+            if (perm === "granted") {
+                showToast("🔔 Browser notifications enabled!");
+                new Notification("KAITO ANIME", { body: "You will now receive alerts for new Hindi Dub episodes!", icon: "square-crop.jpg" });
+            } else {
+                showToast("Please allow notifications in browser settings.");
+            }
+        });
+    }
+}
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest("#notifBellWrap")) {
+        const drop = document.getElementById("notifDropdown");
+        if (drop) drop.style.display = "none";
+    }
+});
+
+loadNotifications();
+setInterval(loadNotifications, 15000);
+// Complete VIP Admin Badge & Nested Reply-to-Reply System
+postComment = async function() {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    const input = document.getElementById("commentInput");
+    const text = input.value.trim();
+    const targetAnimeId = activeAnimeForComment ? activeAnimeForComment.id : (currentAnimeObj ? currentAnimeObj.id : null);
+    if (!text || !targetAnimeId) return;
+
+    const isAdm = currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const userName = isAdm ? "KAITO ADMIN" : ((currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0]);
+    const avatar = isAdm ? "square-crop.jpg" : ((currentUser.user_metadata && currentUser.user_metadata.avatar_url) ? currentUser.user_metadata.avatar_url : ANIME_AVATARS[0].url);
+
+    const { error } = await sb.from("comments").insert([{
+        anime_id: targetAnimeId,
+        user_name: userName,
+        comment_text: text,
+        avatar_url: avatar
+    }]);
+    if (error) { showToast("Error: " + error.message); return; }
+    input.value = "";
+    showToast(isAdm ? "👑 Admin Comment Posted!" : "Comment posted!");
+    loadComments(targetAnimeId);
+};
+
+openReplyBox = function(rootCommentId, replyToName) {
+    if (!currentUser) {
+        document.getElementById("commentAlertModal").style.display = "flex";
+        return;
+    }
+    document.querySelectorAll(".inline-reply-box").forEach(b => b.remove());
+    const targetDiv = document.getElementById("comment-card-" + rootCommentId);
+    if (!targetDiv) return;
+
+    const box = document.createElement("div");
+    box.className = "inline-reply-box";
+    box.style.cssText = "margin-top:10px; margin-left:20px; display:flex; gap:8px;";
+    box.innerHTML = `
+        <input type="text" id="replyInput-${rootCommentId}" value="@${replyToName} " placeholder="Write a reply..." style="flex:1; background:#14151a; border:1px solid #e53935; padding:8px 10px; border-radius:6px; color:#fff; font-size:12px; outline:none;">
+        <button onclick="submitReply(${rootCommentId})" style="background:#e53935; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer;">Send</button>
+    `;
+    targetDiv.appendChild(box);
+    const inp = document.getElementById("replyInput-" + rootCommentId);
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+};
+
+submitReply = async function(parentId) {
+    const inp = document.getElementById("replyInput-" + parentId);
+    const text = inp ? inp.value.trim() : "";
+    const targetAnimeId = activeAnimeForComment ? activeAnimeForComment.id : (currentAnimeObj ? currentAnimeObj.id : null);
+    if (!text || !targetAnimeId || !currentUser) return;
+
+    const isAdm = currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const userName = isAdm ? "KAITO ADMIN" : ((currentUser.user_metadata && currentUser.user_metadata.full_name) ? currentUser.user_metadata.full_name : currentUser.email.split("@")[0]);
+    const avatar = isAdm ? "square-crop.jpg" : ((currentUser.user_metadata && currentUser.user_metadata.avatar_url) ? currentUser.user_metadata.avatar_url : ANIME_AVATARS[0].url);
+
+    const { error } = await sb.from("comments").insert([{
+        anime_id: targetAnimeId,
+        parent_id: parentId,
+        user_name: userName,
+        comment_text: text,
+        avatar_url: avatar
+    }]);
+    if (error) { showToast("Reply failed: " + error.message); return; }
+    showToast(isAdm ? "👑 Admin Reply Posted!" : "Reply posted!");
+    loadComments(targetAnimeId);
+};
+
+loadComments = async function(animeId) {
+    const listDiv = document.getElementById("commentList");
+    if (!listDiv) return;
+    const { data } = await sb.from("comments").select("*").eq("anime_id", animeId).order("created_at", { ascending: true });
+    if (!data || data.length === 0) {
+        listDiv.innerHTML = "<p style='color:#787e91; font-size:13px;'>No comments yet. Be the first to comment!</p>";
+        return;
+    }
+    const mainComments = data.filter(c => !c.parent_id).reverse();
+    const replies = data.filter(c => c.parent_id);
+
+    listDiv.innerHTML = mainComments.map(c => {
+        const isAdm = c.user_name === "KAITO ADMIN";
+        const nameStyle = isAdm ? "color:#ffd700; font-weight:800; font-size:13px;" : "color:#ff9eb5; font-weight:700;";
+        const badge = isAdm ? `<span style="background:linear-gradient(45deg,#e53935,#ff5722); color:#fff; font-size:10px; font-weight:800; padding:2px 7px; border-radius:4px; margin-left:6px; box-shadow:0 2px 6px rgba(229,57,53,0.5);">👑 ADMIN</span>` : "";
+        const cardBorder = isAdm ? "1px solid #e53935" : "1px solid #282b36";
+        const safeAuthor = (c.user_name || "Member").replace(/'/g, "");
+
+        const childReplies = replies.filter(r => r.parent_id === c.id).map(r => {
+            const rAdm = r.user_name === "KAITO ADMIN";
+            const rNameStyle = rAdm ? "color:#ffd700; font-weight:800;" : "color:#ff9eb5; font-weight:700;";
+            const rBadge = rAdm ? `<span style="background:linear-gradient(45deg,#e53935,#ff5722); color:#fff; font-size:9px; font-weight:800; padding:1px 6px; border-radius:4px; margin-left:5px;">👑 ADMIN</span>` : "";
+            const rSafeAuthor = (r.user_name || "Member").replace(/'/g, "");
+
+            return `
+                <div style="margin-top:10px; margin-left:24px; padding:9px 12px; background:${rAdm ? '#21191d' : '#16181f'}; border-left:2px solid ${rAdm ? '#ffd700' : '#e53935'}; border-radius:6px; display:flex; gap:8px; align-items:flex-start;">
+                    <img src="${r.avatar_url || ANIME_AVATARS[0].url}" style="width:28px; height:28px; border-radius:50%; border:1px solid ${rAdm ? '#ffd700' : '#e53935'}; flex-shrink:0;">
+                    <div style="flex:1;">
+                        <div style="font-size:11px; margin-bottom:3px;">
+                            <span style="${rNameStyle}">${r.user_name}</span>${rBadge}
+                            <span style="color:#787e91; margin-left:8px;">${new Date(r.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <div style="font-size:12px; color:#e2e8f0; margin-bottom:4px;">${r.comment_text}</div>
+                        <button onclick="openReplyBox(${c.id}, '${rSafeAuthor}')" style="background:transparent; border:none; color:#38bdf8; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        return `
+            <div id="comment-card-${c.id}" style="background:${isAdm ? '#21191d' : '#1e2029'}; padding:12px 14px; border-radius:8px; border:${cardBorder};">
+                <div style="display:flex; gap:10px; align-items:flex-start;">
+                    <img src="${c.avatar_url || ANIME_AVATARS[0].url}" style="width:36px; height:36px; border-radius:50%; border:2px solid ${isAdm ? '#ffd700' : '#e53935'}; flex-shrink:0; background:#232631;">
+                    <div style="flex:1;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:12px;">
+                            <div><span style="${nameStyle}">${c.user_name || 'Member'}</span>${badge}</div>
+                            <span style="color:#787e91;">${new Date(c.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <div style="font-size:13px; color:#f1f5f9; margin-bottom:6px;">${c.comment_text}</div>
+                        <button onclick="openReplyBox(${c.id}, '${safeAuthor}')" style="background:transparent; border:none; color:#38bdf8; font-size:11px; font-weight:700; cursor:pointer;">↩ Reply</button>
+                    </div>
+                </div>
+                ${childReplies}
+            </div>
+        `;
+    }).join("");
+};
 
 </script>
 </body>
