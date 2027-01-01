@@ -2361,6 +2361,30 @@ renderPlayerWithServer = function(srvNum) {
     }
     prevRenderPlayerAll(srvNum);
 };
+// Remember Exact Episode Number on Browser Refresh!
+const origSelectEpForSave = selectEpisode;
+selectEpisode = function(ep) {
+    origSelectEpForSave(ep);
+    if (ep && ep.anime_id && ep.ep_number) {
+        sessionStorage.setItem("kaito_last_ep_" + ep.anime_id, ep.ep_number);
+    }
+};
+
+const origOpenWatchForEp = openAnimeWatch;
+openAnimeWatch = async function(anime, pushHistory) {
+    await origOpenWatchForEp(anime, pushHistory);
+    const savedEpNum = sessionStorage.getItem("kaito_last_ep_" + anime.id);
+    if (savedEpNum && savedEpNum != "1") {
+        setTimeout(() => {
+            const epButtons = document.querySelectorAll("#episodeList button, .ep-btn");
+            epButtons.forEach(btn => {
+                if (btn.innerText.trim() === "Ep " + savedEpNum) {
+                    btn.click();
+                }
+            });
+        }, 400);
+    }
+};
 
 </script>
 </body>
