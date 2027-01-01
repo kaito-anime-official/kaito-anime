@@ -2580,6 +2580,60 @@ function renderSeasonCards(seasonNum) {
         selectEpisode(seasonEps[0]);
     }
 }
+// Fix Click Freeze: Directly Open Watch View & Render Season Cards Safely
+openAnimeWatch = async function(anime, pushHistory) {
+    currentAnimeObj = anime;
+    activeAnimeForComment = anime;
+    document.getElementById("homeView").style.display = "none";
+    document.getElementById("watchView").style.display = "block";
+    window.scrollTo(0, 0);
+
+    if (pushHistory) {
+        history.pushState({ animeId: anime.id }, anime.title, "#watch-" + anime.id);
+    }
+
+    document.getElementById("detailPoster").src = anime.poster_url;
+    document.getElementById("detailTitle").innerText = anime.title;
+    document.getElementById("detailBadge").innerText = anime.category || "Hindi Dub";
+    document.getElementById("detailMeta").innerText = (anime.type || "Series") + " • " + (anime.year || "2027");
+    document.getElementById("detailDesc").innerText = anime.description || "Watch complete episodes in HD.";
+
+    const { data: eps } = await sb.from("episodes").select("*").eq("anime_id", anime.id).order("ep_number", { ascending: true });
+    window.allSeriesEpisodes = eps || [];
+    window.currentWatchAnimeObj = anime;
+
+    const totalEps = window.allSeriesEpisodes.length;
+    const totalSeasons = Math.max(1, Math.ceil(totalEps / 12));
+
+    const epPanel = document.getElementById("episodeList").parentElement;
+    let headerRow = document.getElementById("seasonHeaderRow");
+    if (!headerRow && epPanel) {
+        headerRow = document.createElement("div");
+        headerRow.id = "seasonHeaderRow";
+        headerRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;";
+        const oldH4 = epPanel.querySelector("h4");
+        if (oldH4) oldH4.style.display = "none";
+        epPanel.insertBefore(headerRow, document.getElementById("episodeList"));
+    }
+
+    if (headerRow) {
+        let optionsHtml = "";
+        for (let s = 1; s <= totalSeasons; s++) {
+            const countInSeason = window.allSeriesEpisodes.slice((s - 1) * 12, s * 12).length;
+            optionsHtml += `<option value="${s}">Season ${s} (${countInSeason}/12)</option>`;
+        }
+        headerRow.innerHTML = `
+            <span style="font-size:15px; font-weight:800; color:#fff;">Episodes</span>
+            <select id="seasonSelectBox" onchange="renderSeasonCards(this.value)" style="background:#232631; color:#fff; border:1px solid #353949; padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; outline:none;">
+                ${optionsHtml}
+            </select>
+        `;
+    }
+
+    renderSeasonCards(1);
+    if (typeof loadComments === "function") loadComments(anime.id);
+    if (typeof refreshRatingDisplay === "function") refreshRatingDisplay(anime.id);
+};
 
 </script>
 </body>
