@@ -2608,7 +2608,7 @@ setInterval(() => {
     }
   })();
 
-  // B. Automatically Sync Card Corner Badges (Series + Ep Count OR Movie)
+   // B. Automatically Sync Card Corner Badges (Series + Exact Episode Count OR Movie)
   async function syncCardBadgesAndTypes() {
     if (typeof supabase === "undefined" || typeof allAnimes === "undefined") return;
     try {
@@ -2617,19 +2617,26 @@ setInterval(() => {
 
       const countMap = {};
       eps.forEach(e => {
-        if (e.anime_id) countMap[e.anime_id] = (countMap[e.anime_id] || 0) + 1;
+        if (e.anime_id) {
+          const key = String(e.anime_id);
+          countMap[key] = (countMap[key] || 0) + 1;
+        }
       });
 
       document.querySelectorAll(".anime-card").forEach(card => {
-        const clickAttr = card.getAttribute("onclick") || "";
-        const idMatch = clickAttr.match(/"id"\s*:\s*(\d+)/);
-        if (!idMatch) return;
-
-        const animeId = Number(idMatch[1]);
-        const animeObj = allAnimes.find(a => a.id === animeId);
-        const epTotal = countMap[animeId] || 0;
         const posterWrap = card.querySelector(".poster-wrap");
-        if (!posterWrap) return;
+        const titleEl = card.querySelector("h4");
+        if (!posterWrap || !titleEl) return;
+
+        if (getComputedStyle(posterWrap).position === "static") {
+          posterWrap.style.position = "relative";
+        }
+
+        const cardTitle = titleEl.textContent.trim();
+        const animeObj = allAnimes.find(a => a.title && a.title.trim() === cardTitle);
+        if (!animeObj) return;
+
+        const epTotal = countMap[String(animeObj.id)] || 0;
 
         let badge = posterWrap.querySelector(".badge-type-ep");
         if (!badge) {
@@ -2638,23 +2645,32 @@ setInterval(() => {
           posterWrap.appendChild(badge);
         }
 
-        const isMovie = (animeObj && animeObj.type === "Movie") || (epTotal === 1 && animeObj && /movie/i.test(animeObj.title));
+        const isMovie = (animeObj.type === "Movie") || /movie/i.test(animeObj.title);
         if (isMovie) {
           badge.textContent = "Movie";
           badge.classList.add("is-movie");
-        } else if (epTotal > 0) {
-          badge.textContent = `Series • Ep ${epTotal}`;
-          badge.classList.remove("is-movie");
         } else {
-          badge.textContent = (animeObj && animeObj.type) ? animeObj.type : "Series";
+          badge.textContent = `Series • Ep ${epTotal}`;
           badge.classList.remove("is-movie");
         }
       });
     } catch (err) {}
   }
 
-  setTimeout(syncCardBadgesAndTypes, 2000);
-  setInterval(syncCardBadgesAndTypes, 5000);
+  setTimeout(syncCardBadgesAndTypes, 1500);
+  setInterval(syncCardBadgesAndTypes, 4000);
+
+  // C. Clear browser autofill from search bar on page load so all animes show up
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      const sb = document.querySelector('header input, #searchInput, input[type="search"]');
+      if (sb && sb.value.includes("@")) {
+        sb.value = "";
+        if (typeof handleLiveSearch === "function") handleLiveSearch();
+      }
+    }, 600);
+  });
+
 </script>
 
 </body>
