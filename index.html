@@ -2438,7 +2438,8 @@ const directUrl = document.getElementById("newEpVideoLink").value.trim();
     }
 
     const btn = document.getElementById("btnPublishEp");
-    btn.disabled = true;
+   if (btn) btn.disabled = true;
+
     let finalVideoUrl = directUrl;
 
     if (fileInput) {
