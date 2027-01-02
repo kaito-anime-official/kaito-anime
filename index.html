@@ -2619,9 +2619,11 @@ setInterval(() => {
 
     // B. Fetch real episode counts from database
   async function updateRealEpisodeBadges() {
-    if (typeof supabase === "undefined") return;
+   if (typeof sb === "undefined") return;
+
     try {
-      const { data: eps, error } = await supabase.from("episodes").select("anime_id");
+     const { data: eps, error } = await sb.from("episodes").select("anime_id");
+
       if (error || !eps) return;
 
       const countMap = {};
