@@ -2647,6 +2647,19 @@ setInterval(() => {
   setTimeout(updateRealEpisodeBadges, 1200);
   setInterval(updateRealEpisodeBadges, 4000);
 
+  // Highlight active navigation tab (Home, Hindi Dub, Series, Movies) on click
+  document.querySelectorAll("header a, nav a, .nav-links a, .nav-item").forEach(link => {
+    link.addEventListener("click", function() {
+      const parent = this.parentElement;
+      if (parent) {
+        parent.querySelectorAll("a, .nav-item").forEach(el => {
+          el.classList.remove("active");
+          el.style.color = "";
+        });
+      }
+      this.classList.add("active");
+    });
+  });
 
 </script>
 
