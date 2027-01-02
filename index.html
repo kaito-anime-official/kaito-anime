@@ -2356,12 +2356,14 @@ renderPlayerWithServer = function(srvNum) {
   // 1. Convert Google Drive or Google Docs links to embed preview
   const gdMatch = rawUrl.match(/(?:drive|docs)\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   if (gdMatch && gdMatch[1]) {
-    rawUrl = "https://google.com" + gdMatch[1] + "/preview";
+       rawUrl = "https://" + "drive.google" + ".com/file/d/" + gdMatch[1] + "/preview";
+
   }
 
   // 2. Convert YouTube links to embed format
   const ytMatch = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  if (ytMatch && ytMatch[1]) {
+     rawUrl = "https://" + "www.youtube" + ".com/embed/" + ytMatch[1] + "?autoplay=1";
+
     rawUrl = "https://youtube.com" + ytMatch[1] + "?autoplay=1";
   }
 
