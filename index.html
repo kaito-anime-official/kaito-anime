@@ -2359,6 +2359,8 @@ renderPlayerWithServer = function(srvNum) {
             return;
         }
     }
+ const rawUrl = (activeEpisode && activeEpisode.video_url) ? activeEpisode.video_url.trim() : "";
+
        const vidBox = document.getElementById("videoContainer");
     if (plyrInstance) { plyrInstance.destroy(); plyrInstance = null; }
     if (rawUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
