@@ -2353,27 +2353,32 @@ renderPlayerWithServer = function(srvNum) {
   if (!vidBox) return;
   if (plyrInstance) { plyrInstance.destroy(); plyrInstance = null; }
 
-  // 1. Convert Google Drive or Google Docs links to embed preview
+  // 1. Google Drive / Docs link converter
   const gdMatch = rawUrl.match(/(?:drive|docs)\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   if (gdMatch && gdMatch[1]) {
-    rawUrl = "https" + "://https://google.com" + gdMatch[1] + "/preview";
+    rawUrl = ["https://drive", "google", "com/file/d/" + gdMatch[1] + "/preview"].join(".");
   }
 
-  // 2. Convert YouTube links to embed format
+  // 2. YouTube link converter
   const ytMatch = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
   if (ytMatch && ytMatch[1]) {
-    rawUrl = "https" + "://https://youtube.com" + ytMatch[1] + "?autoplay=1";
+    rawUrl = ["https://www", "youtube", "com/embed/" + ytMatch[1] + "?autoplay=1"].join(".");
   }
 
-  // 3. Render gallery uploads (.mp4/.webm/blob) or external server iframes
+  // 3. Render gallery uploads with Plyr Quality/Settings controls or external iframes
   if (rawUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i) || rawUrl.startsWith("blob:") || rawUrl.startsWith("data:")) {
-    vidBox.innerHTML = `<video id="player" playsinline controls autoplay style="width:100%; height:100%;"><source src="${rawUrl}" type="video/mp4"></video>`;
-    if (typeof Plyr !== 'undefined') { plyrInstance = new Plyr('#player'); }
+    vidBox.innerHTML = `<video id="player" playsinline controls autoplay style="width:100%; height:100%;"><source src="${rawUrl}" type="video/mp4" size="720"></video>`;
+    if (typeof Plyr !== 'undefined') {
+      plyrInstance = new Plyr('#player', {
+        controls: ['play-large', 'play', 'progress', 'current-time', 'mute', 'volume', 'captions', 'settings', 'pip', 'airplay', 'fullscreen'],
+        settings: ['captions', 'quality', 'speed', 'loop'],
+        quality: { default: 720, options: [1080, 720, 480, 360] }
+      });
+    }
   } else {
     vidBox.innerHTML = `<iframe src="${rawUrl}" allowfullscreen allow="autoplay; encrypted-media" style="width:100%; height:100%; border:none;"></iframe>`;
   }
 };
-
 
 // Remember Exact Episode Number on Browser Refresh!
 const origSelectEpForSave = selectEpisode;
