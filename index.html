@@ -2426,9 +2426,11 @@ openAnimeWatch = async function(anime, pushHistory) {
 // Chunked Upload Support for Large Files (Up to 2GB) directly from Studio!
 uploadNewEpisode = async function() {
     const animeId = document.getElementById("selectAnimeDropdown").value;
-    const epNum = document.getElementById("newEpNum").value.trim();
-    const fileInput = document.getElementById("newEpVideoFile").files[0];
-    const directUrl = document.getElementById("newEpDirectUrl").value.trim();
+   const epNum = document.getElementById("newEpNum")?.value.trim() || "";
+const fileInput = document.getElementById("newEpVideoFile")?.files[0];
+const directUrl = document.getElementById("newEpVideoLink").value.trim();
+
+
 
     if (!animeId || !epNum || (!fileInput && !directUrl)) {
         alert("Please select Anime, Episode Number, and either choose a Video File or paste a Link!");
