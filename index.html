@@ -2647,19 +2647,136 @@ setInterval(() => {
   setTimeout(updateRealEpisodeBadges, 1200);
   setInterval(updateRealEpisodeBadges, 4000);
 
-  // Highlight active navigation tab (Home, Hindi Dub, Series, Movies) on click
-  document.querySelectorAll("header a, nav a, .nav-links a, .nav-item").forEach(link => {
-    link.addEventListener("click", function() {
-      const parent = this.parentElement;
-      if (parent) {
-        parent.querySelectorAll("a, .nav-item").forEach(el => {
-          el.classList.remove("active");
-          el.style.color = "";
-        });
-      }
-      this.classList.add("active");
+   // 1. Clickable Genre Tags inside Creator Studio
+  (function addStudioGenreTags() {
+    const titleInput = document.getElementById("newAnimeTitle");
+    if (!titleInput || document.getElementById("studioGenreBox")) return;
+
+    const genreList = ["Action", "Romance", "Comedy", "Fantasy", "Adventure", "Drama", "Sci-Fi", "Horror", "Isekai", "Slice of Life"];
+    const box = document.createElement("div");
+    box.id = "studioGenreBox";
+    box.style.cssText = "margin-bottom:12px;";
+    box.innerHTML = `
+      <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:6px;">Select Genres (Click to toggle)</label>
+      <div id="genreTagBtns" style="display:flex; flex-wrap:wrap; gap:6px;">
+        ${genreList.map(g => `<button type="button" data-genre="${g}" style="padding:5px 10px; font-size:11.5px; border-radius:20px; border:1px solid #334155; background:#0f172a; color:#cbd5e1; cursor:pointer; transition:0.2s;">${g}</button>`).join("")}
+      </div>
+      <input type="hidden" id="newAnimeGenres" value="">
+    `;
+
+    const yearRow = document.getElementById("newAnimeYear")?.closest("div")?.parentElement || titleInput.parentElement;
+    yearRow.insertAdjacentElement("afterend", box);
+
+    box.querySelectorAll("button[data-genre]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("selected-genre");
+        const isSel = btn.classList.contains("selected-genre");
+        btn.style.background = isSel ? "#ef4444" : "#0f172a";
+        btn.style.borderColor = isSel ? "#ef4444" : "#334155";
+        btn.style.color = isSel ? "#ffffff" : "#cbd5e1";
+
+        const selected = Array.from(box.querySelectorAll("button.selected-genre")).map(b => b.getAttribute("data-genre"));
+        document.getElementById("newAnimeGenres").value = selected.join(", ");
+      });
     });
+  })();
+
+  // 2. Genre Filter Bar (Visible ONLY inside the Series tab)
+  function ensureSeriesGenreBar() {
+    let bar = document.getElementById("seriesGenreFilterBar");
+    const heading = document.getElementById("gridHeading");
+    if (!bar && heading) {
+      const genres = ["All", "Action", "Romance", "Comedy", "Fantasy", "Adventure", "Drama", "Sci-Fi", "Horror", "Isekai", "Slice of Life"];
+      bar = document.createElement("div");
+      bar.id = "seriesGenreFilterBar";
+      bar.style.cssText = "display:none; flex-wrap:wrap; gap:8px; margin:12px 0 18px 0;";
+      bar.innerHTML = genres.map((g, idx) => `
+        <button type="button" class="s-genre-btn" data-g="${g}" style="padding:6px 14px; font-size:12px; font-weight:600; border-radius:20px; border:1px solid ${idx === 0 ? '#ef4444' : '#334155'}; background:${idx === 0 ? '#ef4444' : '#1e293b'}; color:#fff; cursor:pointer;">${g}</button>
+      `).join("");
+      heading.insertAdjacentElement("afterend", bar);
+
+      bar.querySelectorAll(".s-genre-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          bar.querySelectorAll(".s-genre-btn").forEach(b => {
+            b.style.background = "#1e293b";
+            b.style.borderColor = "#334155";
+          });
+          btn.style.background = "#ef4444";
+          btn.style.borderColor = "#ef4444";
+
+          const chosen = btn.getAttribute("data-g");
+          const seriesOnly = allAnimes.filter(a => (a.type === "Series" || !a.type) && !/movie/i.test(a.title || ""));
+          filteredAnimes = (chosen === "All")
+            ? seriesOnly
+            : seriesOnly.filter(a => (a.genres || "").toLowerCase().includes(chosen.toLowerCase()));
+          if (typeof renderGrid === "function") renderGrid(1);
+        });
+      });
+    }
+    return bar;
+  }
+
+  // 3. Persistent Red Tab Highlight + Hide Spotlight Banner on Series/Movies/Hindi Dub
+  function applyTabState(activeTabName) {
+    const heroBanner = document.querySelector(".hero-slider, .spotlight-banner, #heroSection, .hero, [class*='spotlight'], [class*='hero']");
+    if (heroBanner) {
+      heroBanner.style.display = (activeTabName === "Home") ? "" : "none";
+    }
+
+    const genreBar = ensureSeriesGenreBar();
+    if (genreBar) {
+      genreBar.style.display = (activeTabName === "Series") ? "flex" : "none";
+    }
+
+    document.querySelectorAll("header a, nav a, .nav-links a, .nav-item").forEach(el => {
+      const t = el.textContent.trim();
+      if (["Home", "Hindi Dub", "Series", "Movies"].includes(t)) {
+        if (t === activeTabName) {
+          el.classList.add("active");
+          el.style.setProperty("color", "#ef4444", "important");
+        } else {
+          el.classList.remove("active");
+          el.style.setProperty("color", "#cbd5e1", "important");
+        }
+      }
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("header a, nav a, .nav-links a, .nav-item");
+    if (link) {
+      const txt = link.textContent.trim();
+      if (["Home", "Hindi Dub", "Series", "Movies"].includes(txt)) {
+        setTimeout(() => applyTabState(txt), 50);
+      }
+    }
   });
+
+  // 4. Show Selected Genres as Badges inside Anime Watch Details Page
+  setInterval(() => {
+    const infoEl = document.getElementById("detailInfo");
+    const titleEl = document.getElementById("detailTitle");
+    if (!infoEl || !titleEl || typeof allAnimes === "undefined") return;
+
+    const currentTitle = titleEl.textContent.trim();
+    const animeObj = allAnimes.find(a => a.title && a.title.trim() === currentTitle);
+    let badgeBox = document.getElementById("detailGenreBadges");
+
+    if (animeObj && animeObj.genres) {
+      if (!badgeBox) {
+        badgeBox = document.createElement("div");
+        badgeBox.id = "detailGenreBadges";
+        badgeBox.style.cssText = "display:flex; flex-wrap:wrap; gap:6px; margin:8px 0;";
+        infoEl.insertAdjacentElement("afterend", badgeBox);
+      }
+      const tagsHtml = animeObj.genres.split(",").map(g => g.trim()).filter(Boolean)
+        .map(g => `<span style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.5); color:#fca5a5; font-size:11px; font-weight:600; padding:3px 9px; border-radius:12px;">${g}</span>`).join("");
+      if (badgeBox.innerHTML !== tagsHtml) badgeBox.innerHTML = tagsHtml;
+    } else if (badgeBox) {
+      badgeBox.innerHTML = "";
+    }
+  }, 800);
+
 
 </script>
 
