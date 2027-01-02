@@ -2473,25 +2473,29 @@ const directUrl = document.getElementById("newEpVideoLink").value.trim();
             }
         } catch (err) {
             alert("Upload Error: " + err.message);
-            btn.innerText = "Publish Episode"; btn.disabled = false;
+           if (btn) { btn.innerText = "Publish Episode"; btn.disabled = false; }
+
             return;
         }
     }
 
-    btn.innerText = "Saving Episode...";
+   if (btn) btn.innerText = "Saving Episode...";
+
     const { error } = await sb.from("episodes").insert([{
         anime_id: parseInt(animeId),
         ep_number: parseInt(epNum),
         video_url: finalVideoUrl
     }]);
 
-    btn.innerText = "Publish Episode"; btn.disabled = false;
+   if (btn) { btn.innerText = "Publish Episode"; btn.disabled = false; }
+
     if (error) { alert("Database Error: " + error.message); return; }
 
     showToast("Episode " + epNum + " Published!");
-    document.getElementById("newEpNum").value = "";
-    document.getElementById("newEpVideoFile").value = "";
-    document.getElementById("newEpDirectUrl").value = "";
+    if (document.getElementById("newEpNum")) document.getElementById("newEpNum").value = "";
+if (document.getElementById("newEpVideoFile")) document.getElementById("newEpVideoFile").value = "";
+if (document.getElementById("newEpVideoLink")) document.getElementById("newEpVideoLink").value = "";
+
     await loadAnimes();
 
     // Auto Notification
