@@ -2515,5 +2515,147 @@ setInterval(() => {
 
 
 </script>
+ <style>
+  /* 1. Mobile Layout Fixes: 2 Equal Cards & Episodes Right Below Video Player */
+  @media (max-width: 768px) {
+    .anime-grid, #animeGrid, .grid-container {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+    .anime-card {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    .anime-card .poster-wrap {
+      width: 100% !important;
+      aspect-ratio: 2 / 3 !important;
+      height: auto !important;
+      overflow: hidden !important;
+    }
+    .anime-card .poster-wrap img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+
+    /* Watch Page: Reorder so Episode List appears right under the Video Player */
+    #watchView > div, .watch-grid, .watch-container {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .watch-left, .watch-main {
+      display: contents !important;
+    }
+    .player-box, #videoContainer, .video-wrapper {
+      order: 1 !important;
+      width: 100% !important;
+    }
+    .watch-right, .episodes-box, .ep-sidebar {
+      order: 2 !important;
+      width: 100% !important;
+      margin-top: 12px !important;
+      margin-bottom: 16px !important;
+    }
+    .anime-info-box, .comments-box, .watch-details {
+      order: 3 !important;
+    }
+  }
+
+  /* 2. Top-Right Type & Episode Count Badge on Anime Cards */
+  .badge-type-ep {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffd700;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    z-index: 5;
+    backdrop-filter: blur(4px);
+  }
+  .badge-type-ep.is-movie {
+    background: rgba(229, 9, 20, 0.92);
+    color: #ffffff;
+    border-color: transparent;
+  }
+</style>
+
+<script>
+  // A. Inject Year & Type (Series/Movie) Inputs into Creator Studio
+  (function enhanceStudioForm() {
+    const titleInput = document.getElementById("newAnimeTitle");
+    if (titleInput && !document.getElementById("newAnimeYear")) {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; gap:10px; margin-bottom:10px;";
+      row.innerHTML = `
+        <div style="flex:1;">
+          <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:4px;">Release Year</label>
+          <input type="number" id="newAnimeYear" value="2026" min="1980" max="2035" style="width:100%; padding:8px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff;">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:12px; color:#cbd5e1; display:block; margin-bottom:4px;">Type (Series / Movie)</label>
+          <select id="newAnimeType" style="width:100%; padding:8px; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff;">
+            <option value="Series">Series (Episodes)</option>
+            <option value="Movie">Movie (Single Full Video)</option>
+          </select>
+        </div>
+      `;
+      titleInput.parentElement.insertAdjacentElement("afterend", row);
+    }
+  })();
+
+  // B. Automatically Sync Card Corner Badges (Series + Ep Count OR Movie)
+  async function syncCardBadgesAndTypes() {
+    if (typeof supabase === "undefined" || typeof allAnimes === "undefined") return;
+    try {
+      const { data: eps } = await supabase.from("episodes").select("anime_id");
+      if (!eps) return;
+
+      const countMap = {};
+      eps.forEach(e => {
+        if (e.anime_id) countMap[e.anime_id] = (countMap[e.anime_id] || 0) + 1;
+      });
+
+      document.querySelectorAll(".anime-card").forEach(card => {
+        const clickAttr = card.getAttribute("onclick") || "";
+        const idMatch = clickAttr.match(/"id"\s*:\s*(\d+)/);
+        if (!idMatch) return;
+
+        const animeId = Number(idMatch[1]);
+        const animeObj = allAnimes.find(a => a.id === animeId);
+        const epTotal = countMap[animeId] || 0;
+        const posterWrap = card.querySelector(".poster-wrap");
+        if (!posterWrap) return;
+
+        let badge = posterWrap.querySelector(".badge-type-ep");
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "badge-type-ep";
+          posterWrap.appendChild(badge);
+        }
+
+        const isMovie = (animeObj && animeObj.type === "Movie") || (epTotal === 1 && animeObj && /movie/i.test(animeObj.title));
+        if (isMovie) {
+          badge.textContent = "Movie";
+          badge.classList.add("is-movie");
+        } else if (epTotal > 0) {
+          badge.textContent = `Series • Ep ${epTotal}`;
+          badge.classList.remove("is-movie");
+        } else {
+          badge.textContent = (animeObj && animeObj.type) ? animeObj.type : "Series";
+          badge.classList.remove("is-movie");
+        }
+      });
+    } catch (err) {}
+  }
+
+  setTimeout(syncCardBadgesAndTypes, 2000);
+  setInterval(syncCardBadgesAndTypes, 5000);
+</script>
+
 </body>
 </html>
