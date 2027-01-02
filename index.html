@@ -2777,6 +2777,28 @@ setInterval(() => {
     }
   }, 800);
 
+  // 5. Auto-display Total Comment Count on the Comments Section Heading
+  setInterval(() => {
+    const commentContainers = document.querySelectorAll("#commentsList, .comments-list, #commentList");
+    commentContainers.forEach(list => {
+      // Count direct comment items inside the list (ignoring empty placeholder messages)
+      const items = Array.from(list.children).filter(el => 
+        el.tagName === "DIV" && !/no comment|be the first|loading/i.test(el.textContent)
+      );
+      const total = items.length;
+
+      // Find the heading right above the comment box/list
+      const section = list.closest(".comments-section, .comments-box, #commentsSection") || list.parentElement;
+      const heading = section ? section.querySelector("h3, h4, .section-title") : null;
+      if (heading) {
+        const baseTitle = heading.textContent.replace(/\s*\(\d+\)$/, "").trim();
+        const newTitle = `${baseTitle} (${total})`;
+        if (heading.textContent !== newTitle) {
+          heading.textContent = newTitle;
+        }
+      }
+    });
+  }, 1000);
 
 </script>
 
