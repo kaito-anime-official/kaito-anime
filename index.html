@@ -1016,6 +1016,10 @@ async function createNewAnime() {
     const type = document.getElementById("newAnimeType").value;
     const description = document.getElementById("newAnimeDesc").value.trim();
     const file = document.getElementById("newAnimePosterFile").files[0];
+const year = document.getElementById("newAnimeYear")?.value.trim() || "2026";
+const genre = Array.from(document.querySelectorAll(".genre-btn.active, .genre-tag.active, .selected-genre"))
+  .map(el => el.innerText.trim())
+  .join(", ");
 
     if (!title || !file) { alert("Please enter Anime Title and select a Poster image!"); return; }
 
@@ -1027,7 +1031,8 @@ async function createNewAnime() {
     if (upErr) { alert("Poster upload error: " + upErr.message); btn.innerText = "Create Anime"; btn.disabled = false; return; }
 
     const { data: pubUrl } = sb.storage.from("Media").getPublicUrl(fileName);
-    const { error: dbErr } = await sb.from("animes").insert([{ title, category, type, description, poster_url: pubUrl.publicUrl }]);
+   const { error: dbErr } = await sb.from("animes").insert([{ title, category, type, description, year, genre, poster_url: pubUrl.publicUrl }]);
+
 
     btn.innerText = "Create Anime"; btn.disabled = false;
     if (dbErr) { alert("Database error: " + dbErr.message); return; }
