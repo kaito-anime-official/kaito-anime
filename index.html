@@ -161,7 +161,15 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
 .toast { position: fixed; bottom: 20px; right: 20px; background: #26d07c; color: #000; padding: 12px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; z-index: 2000; display: none; }
 
 @media (max-width: 850px) { .watch-layout { grid-template-columns: 1fr; } }
-@media (max-width: 768px) { nav { display: none; } .search-box { width: 170px; } .search-dropdown { width: 280px; } }
+.mobile-menu-btn { display: none; background: transparent; border: 1px solid #353949; color: #fff; font-size: 20px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+@media (max-width: 768px) {
+  .mobile-menu-btn { display: block; }
+  nav { display: none; position: fixed; top: 60px; left: 0; width: 100%; background: #191b22; flex-direction: column; padding: 15px 20px; gap: 14px; border-bottom: 1px solid #262934; z-index: 999; }
+  nav.mobile-nav-open { display: flex !important; }
+  .search-box { width: 170px; }
+  .search-dropdown { width: 280px; }
+}
+
  @media (max-width: 768px) {
     .search-box { width: 36px; height: 36px; padding: 0; justify-content: center; cursor: pointer; transition: 0.3s; }
     .search-box input { display: none; }
@@ -236,6 +244,8 @@ footer { background: #191b22; border-top: 1px solid #262934; padding: 32px 4% 18
         <div>KAITO <span class="white-text">ANIME</span></div>
         <span id="unlockStatus" class="status-bar"></span>
     </div>
+ <button class="mobile-menu-btn" onclick="toggleMobileNav()">☰</button>
+
     <nav>
         <a href="#" class="active" onclick="navigateHome()">Home</a>
         <a href="#" onclick="filterCategory('Hindi Dub')">Hindi Dub</a>
@@ -2851,6 +2861,14 @@ setInterval(() => {
 
   window.addEventListener("resize", fixMobileEpisodePosition);
   setInterval(fixMobileEpisodePosition, 700);
+function toggleMobileNav() {
+  document.querySelector('nav').classList.toggle('mobile-nav-open');
+}
+document.querySelectorAll('nav a').forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelector('nav').classList.remove('mobile-nav-open');
+  });
+});
 
 </script>
 
