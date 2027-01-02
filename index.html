@@ -2799,6 +2799,35 @@ setInterval(() => {
       }
     });
   }, 1000);
+  // Place Episode Box strictly below Video Player & Server Buttons on Mobile
+  function placeEpisodesBelowServersOnMobile() {
+    if (window.innerWidth > 768) return;
+
+    const vidBox = document.getElementById("videoContainer");
+    const epBtns = document.getElementById("episodeButtons");
+    if (!vidBox || !epBtns) return;
+
+    const epCard = epBtns.parentElement;
+    // Find the player wrapper (including server buttons below the video)
+    const playerArea = vidBox.closest(".player-box, .video-card, .watch-left > div:first-child") || vidBox.parentElement;
+    if (!epCard || !playerArea || playerArea === epCard) return;
+
+    // Check if there is a server bar right after playerArea so episodes go below it
+    let targetAnchor = playerArea;
+    const nextEl = playerArea.nextElementSibling;
+    if (nextEl && nextEl !== epCard && /player|server/i.test(nextEl.textContent || "")) {
+      targetAnchor = nextEl;
+    }
+
+    if (targetAnchor.nextElementSibling !== epCard) {
+      targetAnchor.insertAdjacentElement("afterend", epCard);
+      epCard.style.marginTop = "12px";
+      epCard.style.marginBottom = "16px";
+    }
+  }
+
+  window.addEventListener("resize", placeEpisodesBelowServersOnMobile);
+  setInterval(placeEpisodesBelowServersOnMobile, 800);
 
 </script>
 
