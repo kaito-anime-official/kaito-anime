@@ -2361,6 +2361,16 @@ renderPlayerWithServer = function(srvNum) {
   const vidBox = document.getElementById("videoContainer");
   if (!vidBox) return;
   if (plyrInstance) { plyrInstance.destroy(); plyrInstance = null; }
+  if (!isUnlocked()) {
+    vidBox.innerHTML = `
+      <div class="player-lock-overlay">
+        <h3>🔒 Unlock 12 Hours Ad-Free</h3>
+        <p>Verify once to unlock all <b>3 Players</b> and episodes on <b>KAITO ANIME</b> for the next <b>12 hours</b>.</p>
+        <button class="btn-watch" onclick="goToShortener()">Verify Now & Play Video</button>
+      </div>
+    `;
+    return;
+  }
 
   // 1. Google Drive / Docs link converter
   const gdMatch = rawUrl.match(/(?:drive|docs)\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
@@ -2799,35 +2809,36 @@ setInterval(() => {
       }
     });
   }, 1000);
-  // Place Episode Box strictly below Video Player & Server Buttons on Mobile
-  function placeEpisodesBelowServersOnMobile() {
-    if (window.innerWidth > 768) return;
+   // Move .ep-sidebar strictly below video player & server buttons inside .player-card on Mobile
+  function fixMobileEpisodePosition() {
+    const watchLayout = document.querySelector(".watch-layout");
+    const playerCard = document.querySelector(".player-card");
+    const epSidebar = document.querySelector(".ep-sidebar");
+    const epActionBar = document.querySelector(".ep-action-bar");
+    if (!watchLayout || !playerCard || !epSidebar) return;
 
-    const vidBox = document.getElementById("videoContainer");
-    const epBtns = document.getElementById("episodeButtons");
-    if (!vidBox || !epBtns) return;
-
-    const epCard = epBtns.parentElement;
-    // Find the player wrapper (including server buttons below the video)
-    const playerArea = vidBox.closest(".player-box, .video-card, .watch-left > div:first-child") || vidBox.parentElement;
-    if (!epCard || !playerArea || playerArea === epCard) return;
-
-    // Check if there is a server bar right after playerArea so episodes go below it
-    let targetAnchor = playerArea;
-    const nextEl = playerArea.nextElementSibling;
-    if (nextEl && nextEl !== epCard && /player|server/i.test(nextEl.textContent || "")) {
-      targetAnchor = nextEl;
-    }
-
-    if (targetAnchor.nextElementSibling !== epCard) {
-      targetAnchor.insertAdjacentElement("afterend", epCard);
-      epCard.style.marginTop = "12px";
-      epCard.style.marginBottom = "16px";
+    if (window.innerWidth <= 768) {
+      let anchor = epActionBar || document.getElementById("videoContainer");
+      if (anchor && anchor.nextElementSibling && /player|server/i.test(anchor.nextElementSibling.textContent || "")) {
+        anchor = anchor.nextElementSibling;
+      }
+      if (anchor && anchor.nextElementSibling !== epSidebar) {
+        anchor.insertAdjacentElement("afterend", epSidebar);
+        epSidebar.style.width = "100%";
+        epSidebar.style.marginTop = "14px";
+        epSidebar.style.marginBottom = "16px";
+      }
+    } else {
+      if (watchLayout.lastElementChild !== epSidebar) {
+        watchLayout.appendChild(epSidebar);
+        epSidebar.style.width = "";
+        epSidebar.style.marginTop = "";
+      }
     }
   }
 
-  window.addEventListener("resize", placeEpisodesBelowServersOnMobile);
-  setInterval(placeEpisodesBelowServersOnMobile, 800);
+  window.addEventListener("resize", fixMobileEpisodePosition);
+  setInterval(fixMobileEpisodePosition, 700);
 
 </script>
 
